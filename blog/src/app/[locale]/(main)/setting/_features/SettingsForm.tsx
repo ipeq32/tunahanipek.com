@@ -135,17 +135,10 @@ export type SettingsUserValues = {
   bio: string;
 };
 
-type SiteResumeInitial = {
-  url: string;
-  fileName: string;
-  updatedAt: string;
-} | null;
-
 type SettingsFormProps = {
   initialUser: SettingsUserValues;
   canManageSiteSettings?: boolean;
   isSiteOwner?: boolean;
-  initialSiteResume?: SiteResumeInitial;
   linkedProviders?: OAuthProviderId[];
   enabledProviders?: EnabledOAuthProviders;
   showConnectedAccounts?: boolean;
@@ -257,7 +250,6 @@ export default function SettingsForm({
   initialUser,
   canManageSiteSettings = false,
   isSiteOwner = false,
-  initialSiteResume = null,
   linkedProviders = [],
   enabledProviders,
   showConnectedAccounts = false,
@@ -610,9 +602,7 @@ export default function SettingsForm({
         </Form>
       </ContentCard>
 
-      {canManageSiteSettings && (
-        <ResumeSettingsSection initialResume={initialSiteResume} />
-      )}
+      {canManageSiteSettings && <ResumeSettingsSection />}
       {canManageSiteSettings && <AiSettingsSection />}
     </div>
   );

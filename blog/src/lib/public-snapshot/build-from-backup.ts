@@ -83,7 +83,12 @@ type BackupTables = {
     role: Role;
     deletedAt?: Date | string | null;
   }>;
-  SiteResume?: Array<{ url: string; fileName: string }>;
+  SiteResume?: Array<{
+    url: string;
+    fileName: string;
+    label?: string;
+    isDefault?: boolean;
+  }>;
   SiteSnippet?: Array<{
     type: string;
     locale: string;
@@ -248,7 +253,9 @@ export function buildPublicSnapshotFromBackupTables(
         user.email.toLowerCase() === PRIMARY_SUPER_ADMIN_EMAIL.toLowerCase(),
     ) ?? null;
 
-  const resume = (tables.SiteResume ?? [])[0] ?? null;
+  const resumeTable = tables.SiteResume ?? [];
+  const resume =
+    resumeTable.find((row) => row.isDefault) ?? resumeTable[0] ?? null;
 
   return {
     version: PUBLIC_SNAPSHOT_FORMAT_VERSION,

@@ -4,7 +4,6 @@ import { auth } from '@/auth';
 import { hasUserPermission } from '@/lib/auth-roles';
 import { isPrimarySuperAdmin } from '@/lib/admin/users/primary-super-admin';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { getSiteResumeDirect } from '@/lib/site-resume';
 import {
   addressDataToFormValues,
   parseAddressDataJson,
@@ -78,10 +77,6 @@ export default async function SettingPage({
       session.user.email
     );
 
-  const initialSiteResume = canManageSiteSettings
-    ? await getSiteResumeDirect()
-    : null;
-
   const isSiteOwner = isPrimarySuperAdmin(session.user.email);
 
   return (
@@ -90,15 +85,6 @@ export default async function SettingPage({
       <SettingsForm
         canManageSiteSettings={canManageSiteSettings}
         isSiteOwner={isSiteOwner}
-        initialSiteResume={
-          initialSiteResume
-            ? {
-                url: initialSiteResume.url,
-                fileName: initialSiteResume.fileName,
-                updatedAt: initialSiteResume.updatedAt.toISOString(),
-              }
-            : null
-        }
         linkedProviders={linkedAccounts
           .map((account) => account.provider)
           .filter((provider): provider is OAuthProviderId =>

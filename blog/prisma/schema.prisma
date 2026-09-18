@@ -253,10 +253,15 @@ model ProjectTranslation {
 
 /// Site geneli tek özgeçmiş (PDF) kaydı.
 model SiteResume {
-  id        String   @id @default("default")
+  id        String   @id @default(cuid())
+  label     String
   url       String
   fileName  String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([isDefault])
 }
 
 enum AiProvider {
