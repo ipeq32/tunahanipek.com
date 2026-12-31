@@ -1,3 +1,4 @@
+import { DEFAULT_AI_MODELS } from '@/lib/ai/default-models';
 import type { DecryptedAiConfig } from '@/lib/site-ai-settings';
 import {
   AiGenerationError,
@@ -17,7 +18,7 @@ export class GroqProvider implements AiProviderClient {
       throw new AiGenerationError('Groq API key is missing');
     }
 
-    const model = this.config.groqModel || 'llama-3.3-70b-versatile';
+    const model = this.config.groqModel || DEFAULT_AI_MODELS.groq;
 
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',

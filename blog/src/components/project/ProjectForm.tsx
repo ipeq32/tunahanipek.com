@@ -43,9 +43,11 @@ import {
   isProjectTranslationFilled,
 } from '@/lib/translation-form-utils';
 import AiContentActions from '@/components/content/AiContentActions';
+import ProjectBriefFields from '@/components/project/ProjectBriefFields';
 import ProjectScreenshotCapture from '@/components/project/ProjectScreenshotCapture';
 import ProjectSiteAuthFields from '@/components/project/ProjectSiteAuthFields';
 import { normalizeExternalUrl } from '@/lib/validations/url-field';
+import type { ProjectBrief } from '@/lib/validations/ai-settings';
 import type { SiteAuthCredentials } from '@/lib/validations/site-auth';
 
 function createProjectFormSchema(
@@ -159,6 +161,7 @@ export default function ProjectForm({
       username: '',
       password: '',
     });
+  const [projectBrief, setProjectBrief] = useState<ProjectBrief>({});
 
   const formSchema = useMemo(() => createProjectFormSchema(t), [t]);
 
@@ -311,6 +314,11 @@ export default function ProjectForm({
 
             return (
               <div key={language.id} className="space-y-5">
+                <ProjectBriefFields
+                  value={projectBrief}
+                  onChange={setProjectBrief}
+                  disabled={form.formState.isSubmitting}
+                />
                 <AiContentActions
                   contentType="project"
                   activeLanguage={language.code}
@@ -318,6 +326,7 @@ export default function ProjectForm({
                   activeFields={form.watch(`translations.${language.code}`)}
                   allTranslations={form.watch('translations')}
                   projectUrl={form.watch('url')}
+                  projectBrief={projectBrief}
                   siteAuthCredentials={siteAuthCredentials}
                   onSiteAuthCredentialsChange={setSiteAuthCredentials}
                   disabled={form.formState.isSubmitting}

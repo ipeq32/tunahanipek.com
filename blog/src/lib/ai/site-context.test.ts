@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  buildPageSnippet,
   extractHeadings,
   extractHtmlTitle,
   extractInternalPaths,
   extractMetaContent,
+  extractSiteSignals,
   htmlLooksLikeAuthPage,
   stripHtmlToText,
 } from '@/lib/ai/site-context-parse';
@@ -57,5 +59,32 @@ describe('site-context', () => {
       ),
     ).toBe(true);
     expect(htmlLooksLikeAuthPage('<h1>Welcome to our product</h1>')).toBe(false);
+  });
+
+  it('samples the page text instead of the menu', () => {
+    const story = 'Randevu alın, yol tarifi görün ve salona yazın. '.repeat(6);
+    expect(
+      buildPageSnippet(
+        `<title>Salon</title><nav>Ana Sayfa Hakkımızda</nav><main><p>${story}</p></main><footer>KVKK</footer>`,
+      ),
+    ).toBe(story.trim());
+    expect(
+      buildPageSnippet(
+        '<nav>Menü</nav><main></main><div>Spa &amp; masaj</div><footer>KVKK</footer>',
+      ),
+    ).toBe('Spa & masaj');
+  });
+
+  it('reports functions found in the page code', () => {
+    const html = `<script src="/_next/static/a.js"></script>
+      <link rel="alternate" hreflang="tr" href="/tr"><link rel="alternate" hreflang="en-US" href="/en">
+      <a href="https://wa.me/90">Yaz</a><script type="application/ld+json">{"@type":"LocalBusiness"}</script>`;
+    expect(extractSiteSignals(html)).toEqual([
+      'built with Next.js',
+      'WhatsApp contact link',
+      'available in 2 languages: tr, en',
+      'structured data for search engines: LocalBusiness',
+    ]);
+    expect(extractSiteSignals('<p>Boş</p>')).toEqual([]);
   });
 });

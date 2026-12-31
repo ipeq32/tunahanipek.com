@@ -31,6 +31,7 @@ export async function HomeProjects({ locale, projects }: HomeProjectsProps) {
             <ProjectCard
               project={project}
               visitLabel={tProject('visit')}
+              technologiesLabel={tProject('technologies')}
               imageSizes="(max-width: 640px) 75vw, (max-width: 1024px) 50vw, 33vw"
             />
           </li>

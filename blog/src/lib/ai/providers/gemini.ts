@@ -1,3 +1,4 @@
+import { DEFAULT_AI_MODELS } from '@/lib/ai/default-models';
 import type { DecryptedAiConfig } from '@/lib/site-ai-settings';
 import {
   AiGenerationError,
@@ -17,7 +18,7 @@ export class GeminiProvider implements AiProviderClient {
       throw new AiGenerationError('Gemini API key is missing');
     }
 
-    const model = this.config.geminiModel || 'gemini-2.0-flash';
+    const model = this.config.geminiModel || DEFAULT_AI_MODELS.gemini;
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     const res = await fetch(url, {

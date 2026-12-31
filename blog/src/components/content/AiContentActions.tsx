@@ -22,6 +22,7 @@ import {
   hasSiteAuthCredentials,
   type SiteAuthCredentials,
 } from '@/lib/validations/site-auth';
+import type { ProjectBrief } from '@/lib/validations/ai-settings';
 import { SiteAuthDialog } from '@/components/project/SiteAuthDialog';
 import { cn } from '@/lib/utils';
 
@@ -53,6 +54,7 @@ type AiContentActionsProps =
       activeFields: ProjectFields;
       allTranslations: Record<string, ProjectFields>;
       projectUrl?: string;
+      projectBrief?: ProjectBrief;
       siteAuthCredentials?: SiteAuthCredentials;
       onSiteAuthCredentialsChange?: (credentials: SiteAuthCredentials) => void;
       disabled?: boolean;
@@ -175,6 +177,8 @@ export default function AiContentActions(props: AiContentActionsProps) {
           props.projectUrl?.trim() && {
             projectUrl: normalizeExternalUrl(props.projectUrl) ?? props.projectUrl.trim(),
           }),
+        ...(props.contentType === 'project' &&
+          action === 'expand' && { projectBrief: props.projectBrief }),
         ...(props.contentType === 'project' &&
           hasSiteAuthCredentials(authCredentials) && {
             authCredentials,

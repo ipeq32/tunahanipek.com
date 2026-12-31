@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { DEFAULT_AI_MODELS } from '@/lib/ai/default-models';
 import { FIELD_LIMITS } from '@/lib/form/field-limits';
 import { canSubmitAiSettings } from '@/lib/validations/ai-settings';
 
@@ -54,10 +55,10 @@ const DEFAULT_FORM: FormState = {
   provider: 'gemini',
   geminiApiKey: '',
   groqApiKey: '',
-  geminiModel: 'gemini-2.0-flash',
-  groqModel: 'llama-3.3-70b-versatile',
+  geminiModel: DEFAULT_AI_MODELS.gemini,
+  groqModel: DEFAULT_AI_MODELS.groq,
   ollamaBaseUrl: 'http://localhost:11434',
-  ollamaModel: 'llama3.2',
+  ollamaModel: DEFAULT_AI_MODELS.ollama,
   autoTranslateOnSave: true,
 };
 

@@ -3,12 +3,13 @@ import 'server-only';
 import type { Page } from 'playwright-core';
 
 import {
+  buildPageSnippet,
   extractHeadings,
   extractHtmlTitle,
   extractInternalPaths,
   extractMetaContent,
+  extractSiteSignals,
   isInterestingSitePath,
-  stripHtmlToText,
 } from '@/lib/ai/site-context-parse';
 import type { SiteContext } from '@/lib/ai/site-context';
 import { prepareAuthenticatedPage, navigateToPage } from '@/lib/project-screenshots/prepare-authenticated-page';
@@ -17,11 +18,6 @@ import { logger } from '@/lib/logger';
 import type { SiteAuthCredentials } from '@/lib/validations/site-auth';
 
 const MAX_EXTRA_PAGES = 6;
-const SNIPPET_LENGTH = 420;
-
-function buildPageSnippet(html: string): string {
-  return stripHtmlToText(html).slice(0, SNIPPET_LENGTH);
-}
 
 function buildContextFromHtml(
   url: string,
@@ -29,7 +25,7 @@ function buildContextFromHtml(
   html: string,
 ): Pick<
   SiteContext,
-  'pageTitle' | 'metaDescription' | 'headings' | 'navPaths'
+  'pageTitle' | 'metaDescription' | 'headings' | 'navPaths' | 'signals'
 > {
   return {
     pageTitle: extractHtmlTitle(html),
@@ -38,6 +34,7 @@ function buildContextFromHtml(
       extractMetaContent(html, 'property', 'og:description'),
     headings: extractHeadings(html),
     navPaths: extractInternalPaths(html, baseUrl),
+    signals: extractSiteSignals(html),
   };
 }
 
