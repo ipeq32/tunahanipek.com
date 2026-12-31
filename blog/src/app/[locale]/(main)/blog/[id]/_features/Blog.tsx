@@ -96,6 +96,7 @@ export default async function BlogFeature({ data, locale }: BlogFeatureProps) {
           sizes="(max-width: 768px) 100vw, 1280px"
           className="aspect-[21/9] w-full object-cover"
           priority
+          fetchPriority="high"
         />
       </figure>
 

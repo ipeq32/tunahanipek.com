@@ -37,6 +37,8 @@ function FeaturedProject({
             src={project.image}
             alt={project.title}
             fill
+            priority
+            fetchPriority="high"
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />

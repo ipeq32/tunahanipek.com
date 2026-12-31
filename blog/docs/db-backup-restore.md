@@ -7,7 +7,7 @@ Haftalık Vercel Cron (`0 3 * * 0` UTC) iki şey üretir:
 1. **Full DB yedeği** (`db-backup-YYYY-MM-DD`) — felaket kurtarma / restore
 2. **Public snapshot** (`public-snapshot-latest`) — secret’sız okuma kopyası (blog, proje, dil, taxonomy, site owner). DB kapalıyken public GET’ler buradan beslenir.
 
-Neon compute hours bitince admin/yazma yine çalışmaz; public sayfalar son snapshot ile okunur kalır. Full restore için yine yeni Postgres + dump gerekir.
+Neon compute hours bitince admin/yazma yine çalışmaz; public sayfalar önbellekteki son hâliyle, önbellekte yoksa son snapshot ile okunur kalır. Full restore için yine yeni Postgres + dump gerekir.
 
 ## Otomatik yedek
 
@@ -76,7 +76,7 @@ BACKUP_ENCRYPTION_KEY=… yarn db:restore-backup path/to/db-backup-YYYY-MM-DD.js
 
 Script tabloları FK sırasıyla `createMany` ile yazar; `_BlogToTag` / `_BlogToCategory` join’lerini ve Comment self-relation’ı iki geçişte bağlar.
 
-5. Vercel’de env kaydet → redeploy (veya env-only restart).
+5. Vercel’de env kaydet → **yeniden dağıt**. Public sayfalar içerik panelden değişene kadar önbellekte kalır; veritabanına doğrudan yazılan kayıtlar (restore, `yarn seed`, elle SQL) ancak yeni dağıtımla görünür.
 6. `GET /api/health` ile `db: ok` doğrula.
 
 ## Notlar

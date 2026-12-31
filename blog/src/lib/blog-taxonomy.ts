@@ -1,11 +1,13 @@
-
 import { cachePublicQueryWithSnapshot } from '@/lib/data/public-cache';
 import { PUBLIC_CACHE_TAGS } from '@/lib/data/public-cache-tags';
 import { prisma } from '@/lib/prisma';
 import {
   queryCategoriesFromSnapshot,
   queryTagsFromSnapshot,
+  queryTopicsFromSnapshot,
 } from '@/lib/public-snapshot/query';
+import { publishedTranslationFilter } from '@/lib/published-translation-query';
+import { sortTopics, type BlogTopic } from '@/lib/topics';
 
 function parseNames(input?: string): string[] {
   if (!input?.trim()) return [];
@@ -71,4 +73,29 @@ export const getAllCategories = cachePublicQueryWithSnapshot(
       select: { id: true, name: true },
     }),
   (snapshot) => (snapshot ? queryCategoriesFromSnapshot(snapshot) : []),
+);
+
+/** Yayında yazısı olan kategoriler, yazı sayılarıyla. */
+export const getBlogTopics = cachePublicQueryWithSnapshot(
+  'blog-topics',
+  [PUBLIC_CACHE_TAGS.blogs, PUBLIC_CACHE_TAGS.categories],
+  async (locale: string): Promise<BlogTopic[]> => {
+    const published = {
+      deletedAt: null,
+      translations: publishedTranslationFilter(locale),
+    };
+    const categories = await prisma.category.findMany({
+      where: { deletedAt: null, blogs: { some: published } },
+      select: {
+        name: true,
+        _count: { select: { blogs: { where: published } } },
+      },
+    });
+
+    return sortTopics(
+      categories.map(({ name, _count }) => ({ name, posts: _count.blogs })),
+    );
+  },
+  (snapshot, locale) =>
+    snapshot ? queryTopicsFromSnapshot(snapshot, locale) : [],
 );

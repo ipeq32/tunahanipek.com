@@ -39,7 +39,7 @@ function ChipLink({
   children: ReactNode;
 }) {
   return (
-    <Link href={href} prefetch={false} className={chipClassName(active)}>
+    <Link href={href} className={chipClassName(active)}>
       {children}
     </Link>
   );
@@ -201,7 +201,7 @@ export default function TaxonomyFilter({
         <>
           <span>{t('showAll')}</span>
           {remainingCount > 0 && (
-            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
+            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-foreground/80">
               {remainingCount}
             </span>
           )}

@@ -1,6 +1,7 @@
 import { routing } from './config';
 
 import { createNavigation } from 'next-intl/navigation';
+import { IntentLink } from '@/components/navigation/intent-link';
 import { stripListingSegment } from '@/lib/listing-route';
 import {
   hrefLooksLikeAuth,
@@ -9,7 +10,9 @@ import {
 
 const navigation = createNavigation(routing);
 
-export const { Link, getPathname, redirect } = navigation;
+export const { getPathname, redirect } = navigation;
+
+export const Link = IntentLink as typeof navigation.Link;
 
 type Pathname = ReturnType<typeof navigation.usePathname>;
 

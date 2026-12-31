@@ -143,6 +143,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               alt={project.title}
               fill
               priority
+              fetchPriority="high"
               sizes="(max-width: 768px) 100vw, 1280px"
               className="object-cover"
             />

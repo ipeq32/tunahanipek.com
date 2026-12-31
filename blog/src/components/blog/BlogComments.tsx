@@ -386,7 +386,7 @@ function ReactionButton({
     <button
       type="button"
       onClick={onClick}
-      aria-label={label}
+      aria-label={`${count} ${label}`}
       aria-pressed={active}
       className={cn(
         'inline-flex items-center gap-1 text-xs text-muted-foreground transition hover:text-foreground',

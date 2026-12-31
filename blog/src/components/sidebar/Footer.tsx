@@ -135,7 +135,6 @@ const Footer = async ({ locale }: { locale: Locale }) => {
               <li key={item.href}>
                 <LocaleLink
                   href={item.href}
-                  prefetch={false}
                   className="group inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-teal-600 dark:hover:text-teal-400"
                 >
                   <ChevronRight className="h-3.5 w-3.5 -translate-x-1 text-teal-500/0 transition-all group-hover:translate-x-0 group-hover:text-teal-500" />

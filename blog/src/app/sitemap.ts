@@ -103,6 +103,6 @@ function getEntry(href: Href) {
 }
 
 function getUrl(href: Href, locale: Locale) {
-  const pathname = getPathname({ locale, href });
-  return `${getSiteUrl()}/${locale}${pathname === '/' ? '' : pathname}`;
+  // `getPathname` dil önekini zaten ekler: `/tr/proje`.
+  return `${getSiteUrl()}${getPathname({ locale, href })}`;
 }

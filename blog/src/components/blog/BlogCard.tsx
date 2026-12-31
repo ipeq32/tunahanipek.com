@@ -8,9 +8,11 @@ import { ArrowUpRight } from 'lucide-react';
 
 type BlogCardProps = {
   blog: IGetBlog;
+  /** Ekran açılır açılmaz görünen kart; görseli beklemeden indirilir. */
+  priority?: boolean;
 };
 
-export default function BlogCard({ blog }: BlogCardProps) {
+export default function BlogCard({ blog, priority = false }: BlogCardProps) {
   const format = useFormatter();
   const createdAt = new Date(blog.createdAt);
 
@@ -26,6 +28,8 @@ export default function BlogCard({ blog }: BlogCardProps) {
           alt={blog.title}
           width={640}
           height={400}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />

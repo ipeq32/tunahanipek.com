@@ -43,6 +43,25 @@ test.describe('Public pages', () => {
     expect(await response.text()).toContain('<rss');
   });
 
+  test('sitemap lists only addresses that open', async ({ request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+    const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      ([, url]) => new URL(url).pathname,
+    );
+    expect(paths.length).toBeGreaterThan(5);
+
+    // Her sayfa türünden bir örnek; hepsini gezmek yazı sayısıyla uzar.
+    const samples = new Map(
+      paths.map((path) => [path.split('/').slice(1, -1).join('/') || path, path]),
+    );
+    const failing: string[] = [];
+    for (const path of [...paths.slice(0, 8), ...samples.values()]) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      if (response.status() !== 200) failing.push(`${response.status()} ${path}`);
+    }
+    expect(failing).toEqual([]);
+  });
+
   test('health endpoint reports status and db', async ({ request }) => {
     const response = await request.get('/api/health');
     const body = await response.json();

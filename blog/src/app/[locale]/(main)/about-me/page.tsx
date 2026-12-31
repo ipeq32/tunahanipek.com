@@ -35,14 +35,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { getSiteResume } from '@/lib/site-resume';
-
-type ExperienceItem = {
-  company: string;
-  role: string;
-  period: string;
-  summary: string;
-  points: string[];
-};
+import type { ExperienceItem, TechGroup } from '@/types/about';
 
 type EducationItem = {
   school: string;
@@ -54,11 +47,6 @@ type ProjectItem = {
   name: string;
   description: string;
   stack: string;
-};
-
-type TechGroup = {
-  label: string;
-  items: string[];
 };
 
 type LanguageItem = {
