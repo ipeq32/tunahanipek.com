@@ -2,11 +2,10 @@ import HeaderTemplate from '@/components/templates/HeaderTemplate';
 import { ContentCard } from '@/components/layout/content-card';
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
+import { resolvePageLocale } from '@/i18n/page-locale';
 import { buildPageMetadata } from '@/lib/page-metadata';
 import Image from 'next/image';
 import { PROFILE_INSTAGRAM_POST } from '@/lib/instagram';
-
-export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -23,7 +22,7 @@ export async function generateMetadata({
   });
 }
 import { Badge } from '@/components/ui/badge';
-import { DidYouKnowShell } from '@/components/ui/did-you-know-shell';
+import { DidYouKnow } from '@/components/ui/did-you-know';
 import { Link } from '@/navigation';
 import {
   ArrowRight,
@@ -67,8 +66,13 @@ type LanguageItem = {
   level: string;
 };
 
-export default async function AboutPage() {
-  const t = await getTranslations('Pages.About');
+export default async function AboutPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await resolvePageLocale(params);
+  const t = await getTranslations({ locale, namespace: 'Pages.About' });
   const resume = await getSiteResume();
 
   const highlights = t.raw('highlights') as string[];
@@ -266,7 +270,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <DidYouKnowShell className="mt-10" />
+      <DidYouKnow locale={locale} className="mt-10" />
     </>
   );
 }

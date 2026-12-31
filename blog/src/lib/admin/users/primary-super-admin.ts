@@ -1,5 +1,5 @@
 export const PRIMARY_SUPER_ADMIN_EMAIL =
-  process.env.PRIMARY_SUPER_ADMIN_EMAIL ?? 'tnhnipek@gmail.com';
+  process.env.PRIMARY_SUPER_ADMIN_EMAIL || 'tnhnipek@gmail.com';
 
 /**
  * Bilerek tam eşleşme arar. `User.email` benzersiz ama büyük/küçük harfe duyarlı:

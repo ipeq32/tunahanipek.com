@@ -1,10 +1,8 @@
-'use client';
-
 import BlogImage from '@/components/blog/BlogImage';
 import { Link } from '@/navigation';
 import { IGetBlog } from '@/types/blog';
 import { stripHtmlText } from '@/lib/translation-form-utils';
-import { useFormatter, useNow } from 'next-intl';
+import { useFormatter } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { ArrowUpRight } from 'lucide-react';
 
@@ -14,7 +12,6 @@ type BlogCardProps = {
 
 export default function BlogCard({ blog }: BlogCardProps) {
   const format = useFormatter();
-  const now = useNow({ updateInterval: 60_000 });
   const createdAt = new Date(blog.createdAt);
 
   return (
@@ -41,8 +38,8 @@ export default function BlogCard({ blog }: BlogCardProps) {
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span className="font-medium text-foreground/80">{blog.author.name}</span>
-            <time dateTime={createdAt.toISOString()} suppressHydrationWarning>
-              {format.relativeTime(createdAt, now)}
+          <time dateTime={createdAt.toISOString()}>
+            {format.dateTime(createdAt, { dateStyle: 'medium' })}
           </time>
         </div>
 

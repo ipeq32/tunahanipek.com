@@ -31,8 +31,8 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   return {
     locale,
-    /** SSR ve hydration için aynı referans zamanı (relativeTime uyumsuzluğunu önler) */
-    now: new Date(),
+    /** Sunucu UTC'de çalışır; tarihler iki tarafta da aynı görünsün. */
+    timeZone: 'Europe/Istanbul',
     messages: await loadMessages(locale as Locale),
   };
 });

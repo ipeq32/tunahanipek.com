@@ -1,9 +1,1 @@
-import { ReactNode } from 'react';
-
-type ModalLayoutProps = {
-  children: ReactNode;
-};
-
-export default function ModalLayout({ children }: ModalLayoutProps) {
-  return children;
-}
+export { FullMessagesLayout as default } from '@/components/layout/full-messages-layout';

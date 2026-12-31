@@ -1,3 +1,5 @@
+import process from 'node:process';
+
 import createNextIntlPlugin from 'next-intl/plugin';
 import { DeleteSourceMapsPlugin } from 'webpack-delete-sourcemaps-plugin';
 import { SERVERLESS_BROWSER_TRACE_INCLUDES } from './serverless-browser-includes.mjs';
@@ -37,6 +39,11 @@ const nextConfig = {
     '/api/ai/content': SERVERLESS_BROWSER_TRACE_INCLUDES,
   },
   images: {
+    /** Her genişlik ayrı bir dönüştürme sayılır; kota için az ve uzun ömürlü tutulur. */
+    qualities: [75],
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [64, 128, 256, 384],
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: [
       { protocol: 'https', hostname: 'utfs.io', pathname: '/**' },
       { protocol: 'https', hostname: '**.ufs.sh', pathname: '/**' },

@@ -18,7 +18,7 @@ export function BrandLoader({
 }: BrandLoaderProps) {
   return (
     <div
-      className={cn('preloader-content flex flex-col items-center', className)}
+      className={cn('relative flex flex-col items-center', className)}
       role="status"
       aria-live="polite"
       aria-busy="true"

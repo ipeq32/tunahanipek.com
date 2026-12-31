@@ -1,26 +1,24 @@
+import { isBuildPhase } from '@/lib/build-phase';
+import { limitPageLifetime } from '@/lib/data/public-cache';
 import { logger } from '@/lib/logger';
 import { loadPublicSnapshot } from '@/lib/public-snapshot/load';
 import type { PublicSnapshot } from '@/lib/public-snapshot/types';
 
 export type PublicDataResult<T> = {
   value: T;
-  /** true ise sorgu DB/altyapı hatası nedeniyle fallback döndü; içerik silinmiş değildir. */
+  /** true ise ne veritabanı ne de yedek okunabildi; `value` boş varsayılandır. */
   unavailable: boolean;
-  /** true ise değer public snapshot’tan geldi. */
-  fromSnapshot?: boolean;
 };
 
 type FallbackOptions<T> = {
-  /**
-   * DB fail olunca UploadThing public snapshot’tan değer üret.
-   * null/undefined dönerse statik fallback kullanılır.
-   */
+  /** Veritabanı kapalıyken son yedekten değer üretir; null dönerse yedek yok sayılır. */
   fromSnapshot?: (snapshot: PublicSnapshot) => T | null | undefined;
 };
 
 /**
- * Public Server Component sorgularında DB kesintisini sayfa çöküşüne çevirme.
- * Opsiyonel olarak son public snapshot’a düşer.
+ * Sayfanın ana içeriğini okur. Veritabanı kapalıysa sırasıyla: son yedek
+ * (sayfa 5 dakikada bir yeniden denenir), derlemede boş içerik, çalışırken hata.
+ * Hata fırlatmak bilinçli: Next.js o zaman son sağlam sayfayı sunmaya devam eder.
  */
 export async function withPublicDataFallback<T>(
   label: string,
@@ -34,31 +32,16 @@ export async function withPublicDataFallback<T>(
     logger.error(`Public data query failed: ${label}`, {
       error: error instanceof Error ? error.message : 'Unknown error',
     });
+    await limitPageLifetime();
 
-    if (options?.fromSnapshot) {
-      try {
-        const snapshot = await loadPublicSnapshot();
-        if (snapshot) {
-          const fromSnap = options.fromSnapshot(snapshot);
-          if (fromSnap !== null && fromSnap !== undefined) {
-            logger.info(`Serving ${label} from public snapshot`);
-            return {
-              value: fromSnap,
-              unavailable: true,
-              fromSnapshot: true,
-            };
-          }
-        }
-      } catch (snapshotError) {
-        logger.error(`Public snapshot fallback failed: ${label}`, {
-          error:
-            snapshotError instanceof Error
-              ? snapshotError.message
-              : 'Unknown error',
-        });
-      }
+    const snapshot = options?.fromSnapshot ? await loadPublicSnapshot() : null;
+    const fromSnapshot = snapshot && options?.fromSnapshot?.(snapshot);
+    if (fromSnapshot !== null && fromSnapshot !== undefined) {
+      logger.info(`Serving ${label} from public snapshot`);
+      return { value: fromSnapshot, unavailable: false };
     }
 
+    if (!isBuildPhase()) throw error;
     return { value: fallback, unavailable: true };
   }
 }

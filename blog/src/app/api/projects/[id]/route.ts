@@ -9,7 +9,7 @@ import {
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import {
-  revalidateProjectDetail,
+  revalidateProject,
   revalidateProjectList,
 } from '@/lib/revalidate-public';
 import { updateProjectSchema } from '@/lib/validations/project';
@@ -124,7 +124,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
     }
 
-    revalidateProjectDetail(id);
+    revalidateProject(id);
 
     if (data.published !== undefined) {
       revalidateProjectList();
@@ -145,7 +145,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
         if (wasPublished) {
           await updateAllProjectTranslationsPublished(id, true);
-          revalidateProjectDetail(id);
+          revalidateProject(id);
           revalidateProjectList();
         }
       });
@@ -186,8 +186,7 @@ export async function DELETE(request: Request, context: RouteContext) {
 
     await deleteUploadedMedia(collectProjectMediaUrls(existing));
 
-    revalidateProjectList();
-    revalidateProjectDetail(id);
+    revalidateProject(id);
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -99,21 +99,26 @@ async function fetchSnapshotFromUploadThing(): Promise<PublicSnapshot | null> {
   }
 }
 
+let pendingLoad: Promise<PublicSnapshot | null> | null = null;
+
 /**
  * UploadThing’teki son public snapshot’ı yükler (5 dk process-local cache).
+ * Bir sayfa birden çok veri için aynı anda ister; hepsi tek indirmeyi bekler.
  */
 export async function loadPublicSnapshot(): Promise<PublicSnapshot | null> {
-  const now = Date.now();
-  if (memoryCache && now - memoryCache.loadedAt < CACHE_TTL_MS) {
+  if (memoryCache && Date.now() - memoryCache.loadedAt < CACHE_TTL_MS) {
     return memoryCache.snapshot;
   }
 
-  const snapshot = await fetchSnapshotFromUploadThing();
+  pendingLoad ??= fetchSnapshotFromUploadThing().finally(() => {
+    pendingLoad = null;
+  });
+  const snapshot = await pendingLoad;
   if (!snapshot) {
     return null;
   }
 
-  memoryCache = { loadedAt: now, snapshot };
+  memoryCache = { loadedAt: Date.now(), snapshot };
   return snapshot;
 }
 

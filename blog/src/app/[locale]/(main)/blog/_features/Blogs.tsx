@@ -1,16 +1,18 @@
 import { IGetBlog } from '@/types/blog';
 import NotfoundComponent from '../_components/notfound';
 import BlogCard from '@/components/blog/BlogCard';
+import type { Locale } from '@/i18n/request';
 
 type BlogFeatureProps = {
   data: IGetBlog[];
+  locale: Locale;
 };
 
-export default function BlogsFeature({ data }: BlogFeatureProps) {
+export default function BlogsFeature({ data, locale }: BlogFeatureProps) {
   const publishedData = data.filter((blog) => blog.published);
 
   if (!publishedData.length) {
-    return <NotfoundComponent />;
+    return <NotfoundComponent locale={locale} />;
   }
 
   return (

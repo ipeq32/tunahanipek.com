@@ -1,4 +1,5 @@
-const UNSAFE_CALLBACK_PATTERN = /[[\]]/;
+/** `//site.com` ve `/\site.com` tarayıcıda başka siteye gider; köşeli parantez rota kalıbıdır. */
+const UNSAFE_CALLBACK_PATTERN = /^\/[/\\]|[[\]\t\r\n]/;
 
 export function isValidAuthCallbackPath(
   path: string | null | undefined,

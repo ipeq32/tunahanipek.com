@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 
-import { logger } from '@/lib/logger';
 import { getSiteOwner, type SiteOwnerProfile } from '@/lib/site-owner';
 
-export const revalidate = 300;
+/** Önbellekten sunulur; profil değişince `revalidateSiteOwner` yeniler. */
+export const dynamic = 'force-static';
 
 export type PublicContactEmailId = 'corporate' | 'personal';
 
@@ -34,29 +34,14 @@ function buildPublicContactEmails(
 }
 
 export async function GET() {
-  try {
-    const owner = await getSiteOwner();
+  const owner = await getSiteOwner();
 
-    if (!owner) {
-      return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    }
-
-    const body: PublicContactResponse = {
-      emails: buildPublicContactEmails(owner),
-    };
-
-    return NextResponse.json(body, {
-      headers: {
-        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-      },
-    });
-  } catch (error) {
-    logger.error('Failed to fetch public contact', {
-      error: error instanceof Error ? error.message : 'Unknown error',
-    });
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 },
-    );
+  if (!owner) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
+
+  const body: PublicContactResponse = {
+    emails: buildPublicContactEmails(owner),
+  };
+  return NextResponse.json(body);
 }

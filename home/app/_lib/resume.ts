@@ -1,4 +1,4 @@
-import { getBlogApiBase } from "@/app/_lib/blog-urls";
+import { fetchBlogApi } from "@/app/_lib/blog-api";
 
 export type PublicResume = {
   url: string;
@@ -6,22 +6,6 @@ export type PublicResume = {
   updatedAt: string;
 };
 
-export async function fetchPublicResume(): Promise<PublicResume | null> {
-  try {
-    const res = await fetch(`${getBlogApiBase()}/api/public/resume`, {
-      next: { revalidate: 300 },
-    });
-
-    if (res.status === 404) {
-      return null;
-    }
-
-    if (!res.ok) {
-      return null;
-    }
-
-    return (await res.json()) as PublicResume;
-  } catch {
-    return null;
-  }
+export function fetchPublicResume(): Promise<PublicResume | null> {
+  return fetchBlogApi<PublicResume>("/api/public/resume");
 }

@@ -14,7 +14,7 @@ import {
   canUpdateAnyBlog,
 } from '@/lib/auth-roles';
 import { logger } from '@/lib/logger';
-import { revalidateBlogDetail, revalidateBlogList } from '@/lib/revalidate-public';
+import { revalidateBlog } from '@/lib/revalidate-public';
 import { updateBlogSchema } from '@/lib/validations/blog';
 import { apiError, apiMessage } from '@/lib/api-i18n';
 import { autoFillMissingTranslations } from '@/lib/ai/auto-fill-missing';
@@ -163,7 +163,7 @@ export async function PATCH(
       include: blogDetailInclude,
     });
 
-    revalidateBlogDetail(id);
+    revalidateBlog(id);
 
     if (body.translations?.length) {
       after(async () => {
@@ -172,6 +172,7 @@ export async function PATCH(
           entityId: id,
           providedTranslations: body.translations ?? [],
         });
+        revalidateBlog(id);
       });
     }
 
@@ -223,8 +224,7 @@ export async function DELETE(
 
     await deleteUploadedMedia(collectBlogMediaUrls(existing));
 
-    revalidateBlogList();
-    revalidateBlogDetail(id);
+    revalidateBlog(id);
 
     return NextResponse.json({ success: true });
   } catch (error) {

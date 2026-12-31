@@ -1,6 +1,6 @@
+import type { Locale } from '@/i18n/request';
 import { IGetBlog } from '@/types/blog';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import NotfoundComponent from '../../_components/notfound';
 import { LocaleFallbackBanner } from '@/components/locale-fallback-banner';
 import BlogImage from '@/components/blog/BlogImage';
 import RichContentView from '@/components/content/RichContentView';
@@ -11,17 +11,12 @@ import { Calendar, User } from 'lucide-react';
 
 type BlogFeatureProps = {
   data: IGetBlog;
+  locale: Locale;
 };
 
-export default async function BlogFeature({ data: blogData }: BlogFeatureProps) {
-  const format = await getFormatter();
-  const t = await getTranslations('Blog');
-
-  const data = blogData.published ? blogData : null;
-
-  if (!data) {
-    return <NotfoundComponent />;
-  }
+export default async function BlogFeature({ data, locale }: BlogFeatureProps) {
+  const format = await getFormatter({ locale });
+  const t = await getTranslations({ locale, namespace: 'Blog' });
 
   return (
     <article className="min-w-0 max-w-full pb-16 pt-4">

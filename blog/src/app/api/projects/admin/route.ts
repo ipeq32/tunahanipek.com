@@ -5,7 +5,7 @@ import { mapProjectToDto, projectDetailInclude } from '@/lib/project-mapper';
 import { upsertProjectTranslations, updateAllProjectTranslationsPublished } from '@/lib/project-translations';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { revalidateProjectDetail } from '@/lib/revalidate-public';
+import { revalidateProject } from '@/lib/revalidate-public';
 import { createProjectSchema } from '@/lib/validations/project';
 import { apiError, apiMessage } from '@/lib/api-i18n';
 import { autoFillMissingTranslations } from '@/lib/ai/auto-fill-missing';
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
       include: projectDetailInclude,
     });
 
-    revalidateProjectDetail(project.id);
+    revalidateProject(project.id);
 
     after(async () => {
       const wasPublished =
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
 
       if (wasPublished) {
         await updateAllProjectTranslationsPublished(project.id, true);
-        revalidateProjectDetail(project.id);
+        revalidateProject(project.id);
       }
     });
 

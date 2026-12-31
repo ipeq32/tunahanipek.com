@@ -6,8 +6,6 @@ import { parsePaginationFromRequest } from '@/lib/pagination';
 import { PUBLIC_READ_CACHE_HEADERS } from '@/lib/api-cache';
 import { NextResponse } from 'next/server';
 
-export const revalidate = 60;
-
 export async function GET(request: Request) {
   const locale = await resolveRequestLocale(request);
 

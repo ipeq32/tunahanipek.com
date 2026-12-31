@@ -1,5 +1,3 @@
-'use client';
-
 import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
 import Image from 'next/image';
@@ -8,28 +6,31 @@ import {
   Github,
   Instagram,
   Linkedin,
-  Mail,
   Twitter,
   MapPin,
   Phone,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { RotatingMotto } from './_features/RotatingMotto';
+import { getTranslations } from 'next-intl/server';
+import { FooterMailLink } from './_features/FooterMailLink';
+import { RotatingTerminalText } from '@/components/ui/rotating-terminal-text';
 import { SiteContainer } from '@/components/layout/site-container';
 import { INSTAGRAM_POSTS } from '@/lib/instagram';
 import { SOCIAL_LINKS } from '@/lib/social';
-import type { SiteOwnerProfile } from '@/lib/site-owner';
+import { getSiteOwner } from '@/lib/site-owner';
+import { pickSnippetLines } from '@/lib/site-snippets';
+import type { Locale } from '@/i18n/request';
 import { buildTelHref, formatPhoneDisplay } from '@/lib/contact/display';
 
-type FooterProps = {
-  isAuthenticated: boolean;
-  userName: string | null;
-  mottos?: string[];
-  siteOwner: SiteOwnerProfile | null;
-};
-
-const Footer = ({ isAuthenticated, userName, mottos, siteOwner }: FooterProps) => {
-  const t = useTranslations('Footer');
+const Footer = async ({ locale }: { locale: Locale }) => {
+  const [t, siteOwner] = await Promise.all([
+    getTranslations({ locale, namespace: 'Footer' }),
+    getSiteOwner(),
+  ]);
+  const mottos = await pickSnippetLines(
+    locale,
+    'FOOTER_MOTTO',
+    t.raw('mottos') as string[],
+  );
 
   const ownerName = siteOwner?.name ?? 'Tunahan İPEK';
   const emailAddress = siteOwner?.publicEmail ?? 'tnhnipek@gmail.com';
@@ -40,13 +41,6 @@ const Footer = ({ isAuthenticated, userName, mottos, siteOwner }: FooterProps) =
   const addressLabel = siteOwner?.addressShort ?? null;
   const mapsHref = siteOwner?.mapsHref ?? null;
   const websiteHref = siteOwner?.website ?? 'https://tunahanipek.com';
-  const emailSubject = t('Mail.subject');
-  const emailBody = t('Mail.body', {
-    auth: isAuthenticated ? `İsmim ${userName}` : 'Daha giriş yapmadım.',
-  });
-
-  const mailtoLink = `mailto:${emailAddress}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-
   const usefulLinks: Array<{
     href: '/about-me' | '/project' | '/faq' | '/contact' | '/privacy' | '/terms';
     label: string;
@@ -75,7 +69,12 @@ const Footer = ({ isAuthenticated, userName, mottos, siteOwner }: FooterProps) =
       <SiteContainer className="grid w-full gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <p className="text-lg font-bold tracking-tight text-gradient">{ownerName}</p>
-          <RotatingMotto mottos={mottos} />
+          <RotatingTerminalText
+            lines={mottos}
+            fileName="~/dev-jokes.js"
+            prompt=">"
+            intervalMs={4500}
+          />
           <div className="flex gap-2">
             {socials.map(({ href, label, icon: Icon }) => (
               <Link
@@ -109,13 +108,7 @@ const Footer = ({ isAuthenticated, userName, mottos, siteOwner }: FooterProps) =
               </li>
             )}
             <li>
-              <Link
-                href={mailtoLink}
-                className="flex items-center gap-2 text-muted-foreground hover:text-teal-600 dark:hover:text-teal-400"
-              >
-                <Mail className="h-4 w-4 shrink-0" />
-                {emailAddress}
-              </Link>
+              <FooterMailLink email={emailAddress} />
             </li>
             {addressLabel && mapsHref && (
               <li>
@@ -142,6 +135,7 @@ const Footer = ({ isAuthenticated, userName, mottos, siteOwner }: FooterProps) =
               <li key={item.href}>
                 <LocaleLink
                   href={item.href}
+                  prefetch={false}
                   className="group inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-teal-600 dark:hover:text-teal-400"
                 >
                   <ChevronRight className="h-3.5 w-3.5 -translate-x-1 text-teal-500/0 transition-all group-hover:translate-x-0 group-hover:text-teal-500" />

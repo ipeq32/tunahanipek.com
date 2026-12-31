@@ -5,6 +5,7 @@ import {
 } from '@/components/legal/legal-section-config';
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
+import { resolvePageLocale } from '@/i18n/page-locale';
 import { buildPageMetadata } from '@/lib/page-metadata';
 
 export async function generateMetadata({
@@ -22,10 +23,15 @@ export async function generateMetadata({
   });
 }
 
-export default async function PrivacyPage() {
+export default async function PrivacyPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await resolvePageLocale(params);
   const [t, shared] = await Promise.all([
-    getTranslations('Legal.Privacy'),
-    getTranslations('Legal.Shared'),
+    getTranslations({ locale, namespace: 'Legal.Privacy' }),
+    getTranslations({ locale, namespace: 'Legal.Shared' }),
   ]);
 
   const sections = PRIVACY_SECTION_KEYS.map((key) => ({

@@ -12,15 +12,13 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
 import { cn } from '@/lib/utils';
 import type { CommentViewDto } from '@/lib/comments/types';
-import type { Locale } from '@/i18n/request';
+import { useAuthUser } from '@/lib/auth/use-auth-user';
 import { type PageSize, type PaginationMeta } from '@/lib/pagination';
 
 type ReactionKind = 'LIKE' | 'DISLIKE';
 
 type Props = {
   blogId: string;
-  locale: Locale;
-  isAuthenticated: boolean;
   initialComments: CommentViewDto[];
   initialPagination: PaginationMeta;
 };
@@ -58,11 +56,11 @@ function patchComment(
 
 export default function BlogComments({
   blogId,
-  isAuthenticated,
   initialComments,
   initialPagination,
 }: Props) {
   const t = useTranslations('Comments');
+  const isAuthenticated = useAuthUser().status === 'authenticated';
   const [comments, setComments] = useState(initialComments);
   const [pagination, setPagination] = useState(initialPagination);
   const [page, setPage] = useState(initialPagination.page);
@@ -86,18 +84,25 @@ export default function BlogComments({
     }
   }, [blogId, limit, page]);
 
-  const refresh = useCallback(async () => {
-    await loadComments();
-  }, [loadComments]);
+  const isInitialView =
+    page === initialPagination.page && limit === initialPagination.limit;
 
+  // İlk sayfa HTML ile gelir. Yalnızca giriş yapanın kendi tepkileri ya da
+  // başka bir yorum sayfası için istek atılır.
   useEffect(() => {
-    void loadComments();
-  }, [loadComments]);
-
-  useEffect(() => {
+    if (isAuthenticated || !isInitialView) {
+      void loadComments();
+      return;
+    }
     setComments(initialComments);
     setPagination(initialPagination);
-  }, [initialComments, initialPagination]);
+  }, [
+    initialComments,
+    initialPagination,
+    isAuthenticated,
+    isInitialView,
+    loadComments,
+  ]);
 
   const submitComment = useCallback(
     async (text: string, parentId?: string) => {
@@ -123,14 +128,14 @@ export default function BlogComments({
           setContent('');
         }
         toast.success(t('pendingApproval'));
-        await refresh();
+        await loadComments();
       } catch {
         toast.error(t('submitError'));
       } finally {
         setSubmittingFor(null);
       }
     },
-    [blogId, refresh, t]
+    [blogId, loadComments, t]
   );
 
   const react = useCallback(

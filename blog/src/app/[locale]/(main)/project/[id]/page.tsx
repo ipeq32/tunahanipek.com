@@ -3,10 +3,15 @@ import RichContentView from '@/components/content/RichContentView';
 import ProjectGallery from '@/components/project/ProjectGallery';
 import { LocaleFallbackBanner } from '@/components/locale-fallback-banner';
 import { Link } from '@/navigation';
-import { getPublishedProjectById } from '@/lib/data/projects';
+import {
+  getPublishedProjectById,
+  getPublishedProjectIds,
+} from '@/lib/data/projects';
+import { withPublicDataFallback } from '@/lib/data/with-public-data-fallback';
+import { resolvePageLocale } from '@/i18n/page-locale';
 import { parseLocale } from '@/i18n/request';
 import type { Metadata } from 'next';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/json-ld';
 import { buildCreativeWorkJsonLd } from '@/lib/json-ld';
@@ -18,11 +23,19 @@ import {
 import NextLink from 'next/link';
 import { ArrowLeft, ArrowUpRight, ExternalLink, FolderGit2 } from 'lucide-react';
 
-export const revalidate = 60;
-
 type Props = {
   params: Promise<{ locale: string; id: string }>;
 };
+
+export async function generateStaticParams() {
+  const { value: ids } = await withPublicDataFallback(
+    'project.ids',
+    getPublishedProjectIds,
+    [],
+    { fromSnapshot: ({ projects }) => projects.map(({ id }) => id) },
+  );
+  return ids.map((id) => ({ id }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id, locale: localeParam } = await params;
@@ -75,9 +88,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProjectDetailPage({ params }: Props) {
-  const { id, locale: localeParam } = await params;
-  const locale = parseLocale(localeParam);
-  setRequestLocale(locale);
+  const { id } = await params;
+  const locale = await resolvePageLocale(params);
   const [project, t] = await Promise.all([
     getPublishedProjectById(id, locale),
     getTranslations({ locale, namespace: 'Pages.Project' }),

@@ -1,7 +1,19 @@
-import { PageLoading } from '@/components/layout/page-loading';
-import { getTranslations } from 'next-intl/server';
+'use client';
 
-export default async function Loading() {
-  const t = await getTranslations('A11y');
-  return <PageLoading ariaLabel={t('loading')} variant="inline" />;
+import { useTranslations } from 'next-intl';
+
+import { BrandLoader } from '@/components/loading/brand-loader';
+
+export default function Loading() {
+  const t = useTranslations('A11y');
+
+  return (
+    <div className="flex min-h-[12rem] w-full flex-col items-center justify-center py-8">
+      <BrandLoader
+        ariaLabel={t('loading')}
+        loop
+        logoClassName="h-24 w-24 sm:h-28 sm:w-28"
+      />
+    </div>
+  );
 }

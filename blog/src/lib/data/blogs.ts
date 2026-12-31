@@ -1,14 +1,20 @@
 import { cache } from 'react';
 
 import type { Prisma } from '@prisma/client';
+import { cachePublicQuery, limitPageLifetime } from '@/lib/data/public-cache';
+import { PUBLIC_CACHE_TAGS } from '@/lib/data/public-cache-tags';
 import { prisma } from '@/lib/prisma';
 import {
   blogDetailInclude,
   blogListInclude,
   mapBlogToResponse,
 } from '@/lib/blog-mapper';
-import { publishedTranslationFilter } from '@/lib/published-translation-query';
+import {
+  blogSearchFilter,
+  publishedTranslationFilter,
+} from '@/lib/published-translation-query';
 import { resolveLanguageCode } from '@/lib/languages';
+import { isUuid } from '@/lib/uuid';
 import {
   buildPaginatedResult,
   DEFAULT_PAGE_SIZE,
@@ -38,7 +44,7 @@ async function buildWhere(filters: BlogFilters, locale: string) {
 
   return {
     deletedAt: null,
-    translations: publishedTranslationFilter(locale, search),
+    translations: blogSearchFilter(locale, search),
     ...(tag
       ? { tags: { some: { name: tag, deletedAt: null } } }
       : {}),
@@ -48,12 +54,12 @@ async function buildWhere(filters: BlogFilters, locale: string) {
   };
 }
 
-export async function getPublishedBlogs(
-  page = 1,
-  limit: number = DEFAULT_PAGE_SIZE,
-  filters: BlogFilters = {},
+async function queryPublishedBlogs(
+  page: number,
+  limit: number,
+  locale: string,
+  filters: Omit<BlogFilters, 'locale'>,
 ): Promise<BlogListResult> {
-  const locale = await resolveLanguageCode(filters.locale);
   const offset = (page - 1) * limit;
   const where = await buildWhere(filters, locale);
 
@@ -76,10 +82,45 @@ export async function getPublishedBlogs(
   };
 }
 
+const getCachedPublishedBlogs = cachePublicQuery(
+  'published-blogs',
+  [PUBLIC_CACHE_TAGS.blogs],
+  queryPublishedBlogs,
+);
+
+/** Arama dışındaki listeler, içerik değişene kadar önbellekten gelir. */
+export async function getPublishedBlogs(
+  page = 1,
+  limit: number = DEFAULT_PAGE_SIZE,
+  { locale: requestedLocale, search, tag, category }: BlogFilters = {},
+): Promise<BlogListResult> {
+  const locale = await resolveLanguageCode(requestedLocale);
+
+  if (search?.trim()) {
+    return queryPublishedBlogs(page, limit, locale, { search, tag, category });
+  }
+
+  const result = await getCachedPublishedBlogs(page, limit, locale, {
+    tag,
+    category,
+  });
+
+  return {
+    ...result,
+    // Önbellek JSON tutar; tarihler metin olarak döner.
+    data: result.data.map((blog) => ({
+      ...blog,
+      createdAt: new Date(blog.createdAt),
+      updatedAt: new Date(blog.updatedAt),
+    })),
+  };
+}
+
 async function fetchPublishedBlogById(
   id: string,
   localeInput?: string,
 ): Promise<IGetBlog | null> {
+  if (!isUuid(id)) return null;
   const locale = await resolveLanguageCode(localeInput);
 
   try {
@@ -98,10 +139,24 @@ async function fetchPublishedBlogById(
     const { queryPublishedBlogByIdFromSnapshot } = await import(
       '@/lib/public-snapshot/query'
     );
+    await limitPageLifetime();
     const snapshot = await loadPublicSnapshot();
-    if (!snapshot) throw error;
-    return queryPublishedBlogByIdFromSnapshot(snapshot, id, locale);
+    const blog =
+      snapshot && queryPublishedBlogByIdFromSnapshot(snapshot, id, locale);
+    // Yedekte olmaması yazının silindiğini göstermez; 404 önbelleğe girmesin.
+    if (!blog) throw error;
+    return blog;
   }
+}
+
+/** Derlemede önceden üretilecek yazılar. */
+export async function getPublishedBlogIds(): Promise<string[]> {
+  const blogs = await prisma.blog.findMany({
+    where: { deletedAt: null, translations: { some: { published: true } } },
+    select: { id: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  return blogs.map((blog) => blog.id);
 }
 
 /** Metadata + sayfa dedupe için request-scoped cache. */

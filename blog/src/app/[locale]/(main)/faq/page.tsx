@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from '@/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
+import { resolvePageLocale } from '@/i18n/page-locale';
 import { buildPageMetadata } from '@/lib/page-metadata';
 
 export async function generateMetadata({
@@ -47,8 +48,13 @@ const groups: FaqGroup[] = [
   { category: 'contact', icon: Mail, keys: ['contact', 'collaboration'] },
 ];
 
-export default async function FaqPage() {
-  const t = await getTranslations('Pages.Faq');
+export default async function FaqPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await resolvePageLocale(params);
+  const t = await getTranslations({ locale, namespace: 'Pages.Faq' });
 
   return (
     <>

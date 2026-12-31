@@ -15,7 +15,7 @@ import { Button } from '../ui/button';
 import CallMeFeature from './_features/CallMe';
 import GetContactFeature from './_features/GetContact';
 import LogoFeature from './_features/Logo';
-import { useAuthUser } from '@/components/providers/auth-user-provider';
+import { useAuthUser } from '@/lib/auth/use-auth-user';
 import MenuLinkFeature from './_features/MenuLink';
 import handleSignout from '@/actions/handleSignout';
 import { Link, usePathname } from '@/navigation';

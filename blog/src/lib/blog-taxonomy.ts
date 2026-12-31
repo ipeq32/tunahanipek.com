@@ -1,7 +1,7 @@
-import { unstable_cache, revalidateTag } from 'next/cache';
 
+import { cachePublicQueryWithSnapshot } from '@/lib/data/public-cache';
+import { PUBLIC_CACHE_TAGS } from '@/lib/data/public-cache-tags';
 import { prisma } from '@/lib/prisma';
-import { loadPublicSnapshot } from '@/lib/public-snapshot/load';
 import {
   queryCategoriesFromSnapshot,
   queryTagsFromSnapshot,
@@ -47,48 +47,28 @@ export async function syncBlogTaxonomy(
       },
     },
   });
-
-  revalidateTag('blog-tags', { expire: 0 });
-  revalidateTag('blog-categories', { expire: 0 });
 }
 
-async function queryAllTags() {
-  try {
-    return await prisma.tag.findMany({
+export const getAllTags = cachePublicQueryWithSnapshot(
+  'blog-tags',
+  [PUBLIC_CACHE_TAGS.tags],
+  () =>
+    prisma.tag.findMany({
       where: { deletedAt: null },
       orderBy: { name: 'asc' },
       select: { id: true, name: true },
-    });
-  } catch {
-    const snapshot = await loadPublicSnapshot();
-    return snapshot ? queryTagsFromSnapshot(snapshot) : [];
-  }
-}
-
-async function queryAllCategories() {
-  try {
-    return await prisma.category.findMany({
-      where: { deletedAt: null },
-      orderBy: { name: 'asc' },
-      select: { id: true, name: true },
-    });
-  } catch {
-    const snapshot = await loadPublicSnapshot();
-    return snapshot ? queryCategoriesFromSnapshot(snapshot) : [];
-  }
-}
-
-export const getAllTags = unstable_cache(
-  async () => queryAllTags(),
-  ['blog-tags'],
-  {
-    revalidate: 300,
-    tags: ['blog-tags'],
-  },
+    }),
+  (snapshot) => (snapshot ? queryTagsFromSnapshot(snapshot) : []),
 );
 
-export const getAllCategories = unstable_cache(
-  async () => queryAllCategories(),
-  ['blog-categories'],
-  { revalidate: 300, tags: ['blog-categories'] },
+export const getAllCategories = cachePublicQueryWithSnapshot(
+  'blog-categories',
+  [PUBLIC_CACHE_TAGS.categories],
+  () =>
+    prisma.category.findMany({
+      where: { deletedAt: null },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
+    }),
+  (snapshot) => (snapshot ? queryCategoriesFromSnapshot(snapshot) : []),
 );

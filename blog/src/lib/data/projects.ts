@@ -1,6 +1,8 @@
 import { cache } from 'react';
 
 import type { Prisma } from '@prisma/client';
+import { cachePublicQuery, limitPageLifetime } from '@/lib/data/public-cache';
+import { PUBLIC_CACHE_TAGS } from '@/lib/data/public-cache-tags';
 import { prisma } from '@/lib/prisma';
 import {
   mapProjectToDto,
@@ -10,6 +12,7 @@ import {
 } from '@/lib/project-mapper';
 import { publishedTranslationFilter } from '@/lib/published-translation-query';
 import { resolveLanguageCode } from '@/lib/languages';
+import { isUuid } from '@/lib/uuid';
 import {
   buildPaginatedResult,
   type PageSize,
@@ -23,41 +26,63 @@ export async function getPublishedProjects(
   return result.data;
 }
 
+const getCachedPublishedProjects = cachePublicQuery(
+  'published-projects',
+  [PUBLIC_CACHE_TAGS.projects],
+  async (
+    locale: string,
+    page: number,
+    limit: PageSize,
+  ): Promise<PaginatedResult<ProjectDto>> => {
+    const where = {
+      deletedAt: null,
+      translations: publishedTranslationFilter(locale),
+    };
+
+    const [total, projects] = await Promise.all([
+      prisma.project.count({ where }),
+      prisma.project.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: [{ sortOrder: 'asc' }, { updatedAt: 'desc' }],
+        include: projectListInclude,
+      }),
+    ]);
+
+    return buildPaginatedResult(
+      projects.map((project) => mapProjectToDto(project, locale)),
+      page,
+      limit,
+      total,
+    );
+  },
+);
+
 export async function getPublishedProjectsPaginated(
   localeInput: string,
   page: number,
   limit: PageSize,
 ): Promise<PaginatedResult<ProjectDto>> {
   const locale = await resolveLanguageCode(localeInput);
-  const skip = (page - 1) * limit;
-  const where = {
-    deletedAt: null,
-    translations: publishedTranslationFilter(locale),
+  const result = await getCachedPublishedProjects(locale, page, limit);
+
+  return {
+    ...result,
+    // Önbellek JSON tutar; tarihler metin olarak döner.
+    data: result.data.map((project) => ({
+      ...project,
+      createdAt: new Date(project.createdAt),
+      updatedAt: new Date(project.updatedAt),
+    })),
   };
-
-  const [total, projects] = await Promise.all([
-    prisma.project.count({ where }),
-    prisma.project.findMany({
-      where,
-      skip,
-      take: limit,
-      orderBy: [{ sortOrder: 'asc' }, { updatedAt: 'desc' }],
-      include: projectListInclude,
-    }),
-  ]);
-
-  return buildPaginatedResult(
-    projects.map((project) => mapProjectToDto(project, locale)),
-    page,
-    limit,
-    total
-  );
 }
 
 async function fetchPublishedProjectById(
   id: string,
   localeInput?: string,
 ): Promise<ProjectDto | null> {
+  if (!isUuid(id)) return null;
   const locale = await resolveLanguageCode(localeInput);
 
   try {
@@ -76,10 +101,24 @@ async function fetchPublishedProjectById(
     const { queryPublishedProjectByIdFromSnapshot } = await import(
       '@/lib/public-snapshot/query'
     );
+    await limitPageLifetime();
     const snapshot = await loadPublicSnapshot();
-    if (!snapshot) throw error;
-    return queryPublishedProjectByIdFromSnapshot(snapshot, id, locale);
+    const project =
+      snapshot && queryPublishedProjectByIdFromSnapshot(snapshot, id, locale);
+    // Yedekte olmaması projenin silindiğini göstermez; 404 önbelleğe girmesin.
+    if (!project) throw error;
+    return project;
   }
+}
+
+/** Derlemede önceden üretilecek projeler. */
+export async function getPublishedProjectIds(): Promise<string[]> {
+  const projects = await prisma.project.findMany({
+    where: { deletedAt: null, translations: { some: { published: true } } },
+    select: { id: true },
+    orderBy: { sortOrder: 'asc' },
+  });
+  return projects.map((project) => project.id);
 }
 
 /** Metadata + sayfa dedupe için request-scoped cache. */

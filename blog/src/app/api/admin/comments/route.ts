@@ -5,6 +5,7 @@ import { parsePaginationFromRequest } from '@/lib/pagination';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { logger } from '@/lib/logger';
+import { revalidateBlogComments } from '@/lib/revalidate-public';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +53,12 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Validation failed' }, { status: 400 });
     }
 
-    await updateCommentStatus(parsed.data.id, parsed.data.status);
+    const { blogId } = await updateCommentStatus(
+      parsed.data.id,
+      parsed.data.status,
+    );
+    if (blogId) revalidateBlogComments(blogId);
+
     return NextResponse.json({ success: true });
   } catch (error) {
     logger.error('Failed to update comment', {

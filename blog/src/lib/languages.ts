@@ -1,5 +1,5 @@
-import { unstable_cache } from 'next/cache';
-
+import { cachePublicQueryWithSnapshot } from '@/lib/data/public-cache';
+import { PUBLIC_CACHE_TAGS } from '@/lib/data/public-cache-tags';
 import { prisma } from '@/lib/prisma';
 import { defaultLocale, locales } from '@/config';
 import {
@@ -24,22 +24,15 @@ export async function queryActiveLanguages(): Promise<LanguageDto[]> {
   });
 }
 
-const getCachedActiveLanguages = unstable_cache(
+export const getActiveLanguages = cachePublicQueryWithSnapshot(
+  'active-languages',
+  [PUBLIC_CACHE_TAGS.languages],
   async (): Promise<LanguageDto[]> => {
-    try {
-      const languages = await queryActiveLanguages();
-      return languages.length > 0 ? languages : getStaticLanguageFallback();
-    } catch {
-      return getStaticLanguageFallback();
-    }
+    const languages = await queryActiveLanguages();
+    return languages.length > 0 ? languages : getStaticLanguageFallback();
   },
-  ['active-languages'],
-  { revalidate: 300, tags: ['active-languages'] },
+  (): LanguageDto[] => getStaticLanguageFallback(),
 );
-
-export async function getActiveLanguages(): Promise<LanguageDto[]> {
-  return getCachedActiveLanguages();
-}
 
 export async function getDefaultLanguageCode(): Promise<string> {
   const languages = await getActiveLanguages();

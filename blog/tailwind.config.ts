@@ -80,6 +80,10 @@ const config = {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
         },
+        'navigation-progress': {
+          from: { transform: 'scaleX(0)' },
+          to: { transform: 'scaleX(0.9)' },
+        },
         shimmer: {
           '100%': { transform: 'translateX(100%)' },
         },
@@ -101,6 +105,8 @@ const config = {
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'navigation-progress':
+          'navigation-progress 8s cubic-bezier(0.1, 0.7, 0.1, 1) forwards',
         shimmer: 'shimmer 1s infinite',
         'spin-slow': 'spin 3s linear infinite',
         'text-slide': 'text-slide 10s ease-out infinite alternate',

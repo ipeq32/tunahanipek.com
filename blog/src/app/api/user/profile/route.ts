@@ -2,7 +2,10 @@ import { PERMISSIONS } from '@/lib/auth/permissions';
 import { requirePermission } from '@/lib/auth/guards';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { revalidateSiteOwner } from '@/lib/site-owner';
+import {
+  revalidateBlogAuthors,
+  revalidateSiteOwner,
+} from '@/lib/revalidate-public';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { formatAddressLine } from '@/lib/address/format';
@@ -79,6 +82,7 @@ export async function PATCH(request: Request) {
       },
     });
 
+    revalidateBlogAuthors();
     if (context.isPrimarySuperAdmin) {
       revalidateSiteOwner();
     }

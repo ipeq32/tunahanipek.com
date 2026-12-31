@@ -1,6 +1,7 @@
 import { routing } from './config';
 
 import { createNavigation } from 'next-intl/navigation';
+import { stripListingSegment } from '@/lib/listing-route';
 import {
   hrefLooksLikeAuth,
   startPendingNavigation,
@@ -8,7 +9,13 @@ import {
 
 const navigation = createNavigation(routing);
 
-export const { Link, getPathname, redirect, usePathname } = navigation;
+export const { Link, getPathname, redirect } = navigation;
+
+type Pathname = ReturnType<typeof navigation.usePathname>;
+
+export function usePathname(): Pathname {
+  return stripListingSegment(navigation.usePathname()) as Pathname;
+}
 
 export function useRouter() {
   const router = navigation.useRouter();

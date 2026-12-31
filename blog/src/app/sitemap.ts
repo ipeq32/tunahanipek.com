@@ -2,67 +2,68 @@ import { MetadataRoute } from 'next';
 import { defaultLocale, getSiteUrl, locales } from '@/config';
 import { getPathname } from '@/navigation';
 import { Locale } from '@/i18n/request';
+import { getPublishedBlogIds } from '@/lib/data/blogs';
+import { getPublishedProjectIds } from '@/lib/data/projects';
+import { cachePublicQueryWithSnapshot } from '@/lib/data/public-cache';
+import { PUBLIC_CACHE_TAGS } from '@/lib/data/public-cache-tags';
 import { prisma } from '@/lib/prisma';
-import { logger } from '@/lib/logger';
 
-export const dynamic = 'force-dynamic';
+type SitemapEntries = {
+  blogIds: string[];
+  tagNames: string[];
+  categoryNames: string[];
+  projectIds: string[];
+};
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  let blogs: { id: string; createdAt: Date }[] = [];
-  let tags: { name: string }[] = [];
-  let categories: { name: string }[] = [];
-  let projects: { id: string }[] = [];
+const hasPublishedBlog = {
+  deletedAt: null,
+  blogs: {
+    some: { deletedAt: null, translations: { some: { published: true } } },
+  },
+} as const;
 
-  try {
-    [blogs, tags, categories, projects] = await Promise.all([
-      prisma.blog.findMany({
-        where: {
-          deletedAt: null,
-          translations: { some: { published: true } },
-        },
-        select: { id: true, createdAt: true },
-        orderBy: { createdAt: 'desc' },
-      }),
+const getSitemapEntries = cachePublicQueryWithSnapshot(
+  'sitemap',
+  [
+    PUBLIC_CACHE_TAGS.blogs,
+    PUBLIC_CACHE_TAGS.tags,
+    PUBLIC_CACHE_TAGS.categories,
+    PUBLIC_CACHE_TAGS.projects,
+  ],
+  async (): Promise<SitemapEntries> => {
+    const [blogIds, tags, categories, projectIds] = await Promise.all([
+      getPublishedBlogIds(),
       prisma.tag.findMany({
-        where: {
-          deletedAt: null,
-          blogs: {
-            some: {
-              deletedAt: null,
-              translations: { some: { published: true } },
-            },
-          },
-        },
+        where: hasPublishedBlog,
         select: { name: true },
         orderBy: { name: 'asc' },
       }),
       prisma.category.findMany({
-        where: {
-          deletedAt: null,
-          blogs: {
-            some: {
-              deletedAt: null,
-              translations: { some: { published: true } },
-            },
-          },
-        },
+        where: hasPublishedBlog,
         select: { name: true },
         orderBy: { name: 'asc' },
       }),
-      prisma.project.findMany({
-        where: {
-          deletedAt: null,
-          translations: { some: { published: true } },
-        },
-        select: { id: true },
-        orderBy: { sortOrder: 'asc' },
-      }),
+      getPublishedProjectIds(),
     ]);
-  } catch (error) {
-    logger.warn('Sitemap: could not fetch dynamic entries', {
-      error: error instanceof Error ? error.message : 'Unknown error',
-    });
-  }
+
+    return {
+      blogIds,
+      tagNames: tags.map(({ name }) => name),
+      categoryNames: categories.map(({ name }) => name),
+      projectIds,
+    };
+  },
+  (snapshot): SitemapEntries => ({
+    blogIds: snapshot?.blogs.map(({ id }) => id) ?? [],
+    tagNames: snapshot?.tags.map(({ name }) => name) ?? [],
+    categoryNames: snapshot?.categories.map(({ name }) => name) ?? [],
+    projectIds: snapshot?.projects.map(({ id }) => id) ?? [],
+  }),
+);
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { blogIds, tagNames, categoryNames, projectIds } =
+    await getSitemapEntries();
 
   return [
     getEntry('/'),
@@ -73,20 +74,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getEntry('/contact'),
     getEntry('/privacy'),
     getEntry('/terms'),
-    ...blogs.map((blog) =>
-      getEntry({ pathname: '/blog/[id]', params: { id: blog.id } })
+    ...blogIds.map((id) =>
+      getEntry({ pathname: '/blog/[id]', params: { id } }),
     ),
-    ...tags.map((tag) =>
-      getEntry({ pathname: '/blog/tag/[name]', params: { name: tag.name } })
+    ...tagNames.map((name) =>
+      getEntry({ pathname: '/blog/tag/[name]', params: { name } }),
     ),
-    ...categories.map((category) =>
-      getEntry({
-        pathname: '/blog/category/[name]',
-        params: { name: category.name },
-      })
+    ...categoryNames.map((name) =>
+      getEntry({ pathname: '/blog/category/[name]', params: { name } }),
     ),
-    ...projects.map((project) =>
-      getEntry({ pathname: '/project/[id]', params: { id: project.id } })
+    ...projectIds.map((id) =>
+      getEntry({ pathname: '/project/[id]', params: { id } }),
     ),
   ];
 }

@@ -3,7 +3,7 @@ import { Link } from '@/navigation';
 import { getPublishedBlogs } from '@/lib/data/blogs';
 import { getPublishedProjects } from '@/lib/data/projects';
 import { withPublicDataFallback } from '@/lib/data/with-public-data-fallback';
-import { prisma } from '@/lib/prisma';
+import { getAllCategories } from '@/lib/blog-taxonomy';
 import {
   queryPublishedBlogsFromSnapshot,
   queryPublishedProjectsFromSnapshot,
@@ -34,7 +34,8 @@ export async function generateMetadata({
 }
 import BlogCard from '@/components/blog/BlogCard';
 import ProjectCard from '@/components/project/ProjectCard';
-import { DidYouKnowShell } from '@/components/ui/did-you-know-shell';
+import { DidYouKnow } from '@/components/ui/did-you-know';
+import { resolvePageLocale } from '@/i18n/page-locale';
 import {
   ArrowRight,
   FileText,
@@ -96,18 +97,16 @@ function SectionHeading({
   );
 }
 
-export const revalidate = 60;
-
 export default async function HomePage({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params;
-  const t = await getTranslations('HomePage');
-  const tProject = await getTranslations('Pages.Project');
+  const locale = await resolvePageLocale(params);
+  const t = await getTranslations({ locale, namespace: 'HomePage' });
+  const tProject = await getTranslations({ locale, namespace: 'Pages.Project' });
 
-  const [blogsResult, projectsResult, topicsResult, siteOwner] =
+  const [blogsResult, projectsResult, categories, siteOwner] =
     await Promise.all([
       withPublicDataFallback(
         'home.recentBlogs',
@@ -127,24 +126,14 @@ export default async function HomePage({
             queryPublishedProjectsFromSnapshot(snapshot, locale),
         },
       ),
-      withPublicDataFallback(
-        'home.topicsCount',
-        () => prisma.category.count({ where: { deletedAt: null } }),
-        0,
-        {
-          fromSnapshot: (snapshot) => snapshot.categories.length,
-        },
-      ),
+      getAllCategories(),
       getSiteOwner(),
     ]);
 
   const { data: recentBlogs, total: postsTotal } = blogsResult.value;
   const projects = projectsResult.value;
-  const topicsCount = topicsResult.value;
   const contentUnavailable =
-    blogsResult.unavailable ||
-    projectsResult.unavailable ||
-    topicsResult.unavailable;
+    blogsResult.unavailable || projectsResult.unavailable;
 
   const featuredProjects = projects.slice(0, 3);
 
@@ -152,7 +141,7 @@ export default async function HomePage({
     <div className="space-y-12 py-6 md:py-8">
       <JsonLd data={buildWebSiteJsonLd(locale)} />
       <JsonLd data={buildPersonJsonLd(siteOwner)} />
-      {contentUnavailable ? <ContentUnavailableNotice /> : null}
+      {contentUnavailable ? <ContentUnavailableNotice locale={locale} /> : null}
       <section className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/50 p-8 shadow-sm backdrop-blur-sm md:p-10">
         <div
           className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-teal-500/15 blur-3xl"
@@ -197,7 +186,7 @@ export default async function HomePage({
           value={projects.length}
           label={t('statProjects')}
         />
-        <StatCard icon={Tags} value={topicsCount} label={t('statTopics')} />
+        <StatCard icon={Tags} value={categories.length} label={t('statTopics')} />
       </section>
 
       {featuredProjects.length > 0 && (
@@ -234,7 +223,7 @@ export default async function HomePage({
         </section>
       )}
 
-      <DidYouKnowShell size="lg" />
+      <DidYouKnow locale={locale} size="lg" />
 
       {siteOwner && (
         <section className="space-y-4">

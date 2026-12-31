@@ -1,5 +1,5 @@
 import { site } from "@/app/_content/site";
-import { getBlogApiBase } from "@/app/_lib/blog-urls";
+import { fetchBlogApi } from "@/app/_lib/blog-api";
 
 export type PublicContactEmail = {
   id: "corporate" | "personal";
@@ -20,23 +20,6 @@ function fallbackContact(): PublicContact {
 }
 
 export async function fetchPublicContact(): Promise<PublicContact> {
-  try {
-    const res = await fetch(`${getBlogApiBase()}/api/public/contact`, {
-      next: { revalidate: 300 },
-    });
-
-    if (!res.ok) {
-      return fallbackContact();
-    }
-
-    const data = (await res.json()) as PublicContact;
-
-    if (!Array.isArray(data.emails) || data.emails.length === 0) {
-      return fallbackContact();
-    }
-
-    return data;
-  } catch {
-    return fallbackContact();
-  }
+  const contact = await fetchBlogApi<PublicContact>("/api/public/contact");
+  return contact?.emails?.length ? contact : fallbackContact();
 }

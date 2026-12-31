@@ -39,7 +39,7 @@ function ChipLink({
   children: ReactNode;
 }) {
   return (
-    <Link href={href} className={chipClassName(active)}>
+    <Link href={href} prefetch={false} className={chipClassName(active)}>
       {children}
     </Link>
   );
@@ -282,7 +282,7 @@ export default function TaxonomyFilter({
             </span>
           )}
           <Link
-            href={{ pathname: '/blog', query: { page: '1' } }}
+            href="/blog"
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
           >
             <X className="h-3 w-3" aria-hidden />

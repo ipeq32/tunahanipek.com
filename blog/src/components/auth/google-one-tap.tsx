@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react';
 import { signIn, useSession } from 'next-auth/react';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { resolveAuthCallbackPath } from '@/lib/auth/callback-path';
 import {
   isGoogleOneTapEnabled,
@@ -17,15 +16,8 @@ type GoogleOneTapProps = {
 
 export function GoogleOneTap({ disabled = false }: GoogleOneTapProps) {
   const { status } = useSession();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const routerRef = useRef(router);
-  const searchParamsRef = useRef(searchParams);
   const activeRef = useRef(true);
   const wasAuthenticatedRef = useRef(false);
-
-  routerRef.current = router;
-  searchParamsRef.current = searchParams;
 
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
@@ -58,7 +50,7 @@ export function GoogleOneTap({ disabled = false }: GoogleOneTapProps) {
       }
 
       const callbackPath = resolveAuthCallbackPath(
-        searchParamsRef.current.get('callback'),
+        new URLSearchParams(window.location.search).get('callback'),
         `${window.location.pathname}${window.location.search}`,
       );
       window.location.assign(callbackPath);

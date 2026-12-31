@@ -1,15 +1,18 @@
 import { SiteContainer } from '@/components/layout/site-container';
-import NavContactShell from '@/components/sidebar/NavContactShell';
+import NavContact from '@/components/sidebar/Contact';
+import Footer from '@/components/sidebar/Footer';
 import Navbar from '@/components/sidebar/Navbar';
-import FooterShell from '@/components/sidebar/FooterShell';
+import { resolvePageLocale } from '@/i18n/page-locale';
 import { getTranslations } from 'next-intl/server';
 
 type Props = {
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 };
 
-const MainLayout = async ({ children }: Props) => {
-  const t = await getTranslations('A11y');
+const MainLayout = async ({ children, params }: Props) => {
+  const locale = await resolvePageLocale(params);
+  const t = await getTranslations({ locale, namespace: 'A11y' });
 
   return (
     <div className="mesh-background flex flex-1 flex-col">
@@ -19,7 +22,7 @@ const MainLayout = async ({ children }: Props) => {
       >
         {t('skipToContent')}
       </a>
-      <NavContactShell />
+      <NavContact locale={locale} />
       <Navbar />
       <main
         id="main-content"
@@ -27,7 +30,7 @@ const MainLayout = async ({ children }: Props) => {
       >
         <SiteContainer className="flex flex-1 flex-col">{children}</SiteContainer>
       </main>
-      <FooterShell />
+      <Footer locale={locale} />
     </div>
   );
 };

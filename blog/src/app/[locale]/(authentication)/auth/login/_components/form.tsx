@@ -18,7 +18,7 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { signIn } from 'next-auth/react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { useSearchParams, usePathname as useNextPathname } from 'next/navigation';
+import { usePathname as useNextPathname } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { SignInResponse } from 'next-auth/react';
 import { motion } from 'framer-motion';
@@ -51,13 +51,12 @@ export default function LoginForm({
   enabledProviders,
   showOAuth = false,
 }: LoginFormProps) {
-  const searchParams = useSearchParams();
   const nextPathname = useNextPathname();
 
   const t = useTranslations('Authentication.Login');
 
   useEffect(() => {
-    const error = searchParams.get('error');
+    const error = new URLSearchParams(window.location.search).get('error');
     if (!error) {
       return;
     }
@@ -66,7 +65,7 @@ export default function LoginForm({
       t('Error.Fail.title'),
       mapSignInError(error, (key) => t(`Error.Fail.${key}`))
     );
-  }, [searchParams, t]);
+  }, [t]);
 
   const FormSchema = z.object({
     email: z.string().email({
@@ -124,7 +123,7 @@ export default function LoginForm({
       }
 
       const callbackPath = resolveAuthCallbackPath(
-        searchParams.get('callback'),
+        new URLSearchParams(window.location.search).get('callback'),
         nextPathname,
       );
       window.location.assign(callbackPath);
