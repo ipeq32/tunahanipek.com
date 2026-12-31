@@ -19,6 +19,7 @@ const width = (value: number) => `${((value / span) * 100).toFixed(2)}%`;
 
 const totals = Object.entries(github).map(([year, signal]) => ({ year: Number(year), total: signal.total }));
 const topTotal = Math.max(...totals.map(({ total }) => total));
+const barHeight = (total: number) => Math.max(2, Math.sqrt(total / topTotal) * 100).toFixed(1);
 const postTimes = posts.map((day) => {
   const date = new Date(`${day}T00:00:00Z`);
   const year = date.getUTCFullYear();
@@ -33,9 +34,9 @@ const views = YEARS.map((year) => {
     era: eras[year],
     total: signal ? number.format(signal.total) : null,
     vitals: [
-      { id: 'peak', name: t.peak, value: signal ? number.format(Math.max(...signal.weeks)) : null },
-      { id: 'active', name: t.active, value: signal ? number.format(signal.weeks.filter(Boolean).length) : null },
-      { id: 'posts', name: t.posts, value: written ? String(written) : null },
+      { name: t.peak, value: signal ? number.format(Math.max(...signal.weeks)) : null },
+      { name: t.active, value: signal ? number.format(signal.weeks.filter(Boolean).length) : null },
+      { name: t.posts, value: written ? String(written) : null },
     ],
   };
 });
@@ -51,34 +52,33 @@ const views = YEARS.map((year) => {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <div class="screen">
-      <header>
-        <div>
-          <h1>Tunahan İPEK</h1>
-          <p>{t.role}</p>
-        </div>
-        <a class="lang" href={t.otherHref} lang={locale === 'tr' ? 'en' : 'tr'}>{t.other}</a>
-        <time id="clock" aria-hidden="true"></time>
-      </header>
+    <main>
+      <div class="screen">
+        <header>
+          <div>
+            <h1>Tunahan İPEK</h1>
+            <p>{t.role}</p>
+          </div>
+          <a class="lang" href={t.otherHref} lang={locale === 'tr' ? 'en' : 'tr'}>{t.other}</a>
+          <time id="clock" aria-hidden="true"></time>
+        </header>
 
-      <main>
         {views.map(({ year, era, total, vitals }) => (
           <section class="view" data-view={year} hidden={year !== current} aria-label={String(year)}>
-            <p class="alarm">{era.alarm[locale]}</p>
-
             <div class="pulse">
               <div class="trace">
-                <h2>{t.code} <span>{year}, {era.screen[locale]}</span></h2>
+                <p><strong>{t.code}</strong> {year}, {era.screen[locale]}</p>
                 <div class="wave" role="img" aria-label={total ? `${total} ${t.unit}, ${year}` : `${t.noSignal}, ${year}`}>
                   <svg class="wide" viewBox="0 0 1060 240" preserveAspectRatio="none" aria-hidden="true"><path d={ecgPath(year, 1060, 240)} /></svg>
                   <svg class="narrow" viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true"><path d={ecgPath(year, 360, 170, 4)} /></svg>
                   <i class="sweep"></i>
                 </div>
-                {total && <p class="scale"><span class="wide">{t.scale}</span><span class="narrow">{t.scaleSmall}</span></p>}
+                {total && <p><span class="wide">{t.scale}</span><span class="narrow">{t.scaleSmall}</span></p>}
               </div>
               <div class="reading">
                 <b class:list={{ off: !total }}>{total ?? '- - -'}</b>
                 <span>{total ? t.unit : t.noSignal}</span>
+                <p class="status">{era.alarm[locale]}</p>
               </div>
             </div>
 
@@ -88,8 +88,8 @@ const views = YEARS.map((year) => {
                 <p>{era.note[locale]}</p>
               </div>
               <dl>
-                {vitals.map(({ id, name, value }) => (
-                  <div class={id}><dt>{name}</dt><dd class:list={{ off: !value }}>{value ?? '- -'}</dd></div>
+                {vitals.map(({ name, value }) => (
+                  <div><dt>{name}</dt><dd class:list={{ off: !value }}>{value ?? '- -'}</dd></div>
                 ))}
               </dl>
             </div>
@@ -98,47 +98,47 @@ const views = YEARS.map((year) => {
 
         <section class="trend" aria-label={t.trend}>
           <div class="chart">
-          <i class="cursor" aria-hidden="true"></i>
-          <div class="axis" aria-hidden="true">
-            {Array.from({ length: span }, (_, i) => <span class:list={{ key: (YEARS as readonly number[]).includes(TREND.from + i) }}>{TREND.from + i}</span>)}
-          </div>
-          {lanes.map((lane) => (
-            <div class={`lane ${lane.id}`}>
-              <h3>{lane.name[locale]}</h3>
+            <i class="cursor" aria-hidden="true"></i>
+            <div class="axis" aria-hidden="true">
+              {Array.from({ length: span }, (_, i) => <span class:list={{ key: (YEARS as readonly number[]).includes(TREND.from + i) }}>{TREND.from + i}</span>)}
+            </div>
+            {lanes.map((lane) => (
+              <div class={`lane ${lane.id}`}>
+                <h3>{lane.name[locale]}</h3>
+                <div class="line">
+                  {lane.spans.map((part) => <i class:list={{ short: part.to - part.from < 1.2 }} style={`left:${left(part.from)};width:${width(part.to - part.from)}`}><span>{part.label?.[locale]}</span></i>)}
+                </div>
+              </div>
+            ))}
+            <div class="lane code">
+              <h3>{t.codeLane}</h3>
               <div class="line">
-                {lane.spans.map((part) => <i style={`left:${left(part.from)};width:${width(part.to - part.from)}`}><span>{part.label?.[locale]}</span></i>)}
+                {totals.map(({ year, total }) => <i class:list={{ on: year === current }} data-bar={year} style={`left:${left(year)};width:${width(1)};--h:${barHeight(total)}%`}><u style="height:var(--h)"></u><span>{number.format(total)}</span></i>)}
               </div>
             </div>
-          ))}
-          <div class="lane code">
-            <h3>{t.codeLane}</h3>
-            <div class="line">
-              {totals.map(({ year, total }) => <i style={`left:${left(year)};width:${width(1)}`}><u style={`height:${Math.max(3, (Math.log1p(total) / Math.log1p(topTotal)) * 100).toFixed(0)}%`}></u><span>{number.format(total)}</span></i>)}
+            <div class="lane post">
+              <h3>{t.postLane}</h3>
+              <div class="line">{postTimes.map((time) => <i style={`left:${left(time)}`}></i>)}</div>
             </div>
-          </div>
-          <div class="lane post">
-            <h3>{t.postLane}</h3>
-            <div class="line">{postTimes.map((time) => <i style={`left:${left(time)}`}></i>)}</div>
-          </div>
           </div>
           <p class="honest">{t.honest}</p>
         </section>
+      </div>
 
-        <section class="devices">
-          <h2>{t.projects}</h2>
-          <p>{t.projectsNote}</p>
-          <ul>
-            {projects.map((item) => (
-              <li><a href={item.url[locale]}><b>{item.name}</b><span>{item.text[locale]}</span><small>{item.stack}</small></a></li>
-            ))}
-          </ul>
-        </section>
-      </main>
+      <section class="devices">
+        <h2>{t.projects}</h2>
+        <p>{t.projectsNote}</p>
+        <ul>
+          {projects.map((item) => (
+            <li><a href={item.url[locale]}><i aria-hidden="true"></i><div><b>{item.name}</b><span>{item.text[locale]}</span><small>{item.stack}</small></div></a></li>
+          ))}
+        </ul>
+      </section>
+    </main>
 
-      <footer>
-        {links.map((link) => <a href={link.url}><span>{link.name[locale]}</span>{link.text}</a>)}
-      </footer>
-    </div>
+    <footer>
+      {links.map((link) => <a href={link.url}><span>{link.name[locale]}</span>{link.text}</a>)}
+    </footer>
 
     <nav class="keys" aria-label={t.keys}>
       <strong>tuna.hn</strong>
@@ -147,7 +147,6 @@ const views = YEARS.map((year) => {
           <button type="button" data-key={year} aria-pressed={year === current ? 'true' : 'false'}>{year}<span>{era.key[locale]}</span></button>
         ))}
       </div>
-      <i class="led" aria-hidden="true"></i>
     </nav>
 
     <script is:inline>
@@ -155,12 +154,14 @@ const views = YEARS.map((year) => {
         const root = document.documentElement;
         const keys = [...document.querySelectorAll('[data-key]')];
         const views = [...document.querySelectorAll('[data-view]')];
+        const bars = [...document.querySelectorAll('[data-bar]')];
         const years = keys.map((key) => key.dataset.key);
 
         const show = (year) => {
           root.dataset.year = year;
           root.style.setProperty('--at', year - 2013);
           for (const key of keys) key.setAttribute('aria-pressed', String(key.dataset.key === year));
+          for (const bar of bars) bar.classList.toggle('on', bar.dataset.bar === year);
           for (const view of views) view.hidden = view.dataset.view !== year;
         };
         const go = (year) => {

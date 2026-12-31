@@ -21,7 +21,8 @@ function groupWeeks(weeks: number[], size: number): number[] {
 
 /**
  * Her atım bir haftadır (dar ekranda `size` haftanın en yükseği). Yükseklik
- * logaritmiktir, yoksa 2026'nın yanında öbür yıllar düz çizgi kalır.
+ * karekökle ölçeklenir: doğrusal çizilse 2026'nın yanında öbür yıllar düz
+ * kalır, logaritmik çizilse yoğun haftalar birbirinden ayırt edilmez.
  */
 export function ecgPath(year: number, width: number, height: number, size = 1): string {
   const base = height * 0.74;
@@ -33,7 +34,7 @@ export function ecgPath(year: number, width: number, height: number, size = 1): 
   const points = beats.map((count, index) => {
     const x = index * step;
     if (count === 0) return `H${(x + step).toFixed(1)}`;
-    const power = 0.1 + 0.9 * (Math.log1p(count) / Math.log1p(loudestWeek));
+    const power = 0.08 + 0.92 * Math.sqrt(count / loudestWeek);
     const up = base * 0.92 * power;
     const at = (fraction: number, lift: number) =>
       `${(x + step * fraction).toFixed(1)} ${(base - up * lift).toFixed(1)}`;

@@ -23,7 +23,7 @@ export const eras: Record<Year, { key: Text; screen: Text; title: Text; note: Te
   },
   2019: {
     key: { tr: 'cihaz', en: 'devices' },
-    screen: { tr: 'Osiloskop', en: 'Oscilloscope' },
+    screen: { tr: 'Ölçü aleti ekranı', en: 'Test meter' },
     title: { tr: 'Tıbbi cihazlar ve ilk serbest işler', en: 'Medical devices and first freelance jobs' },
     note: {
       tr: "Isparta'da biyomedikal cihaz teknolojisi okumaya başladım. Aynı yıl serbest yazılım işlerine girdim: C# ve Python ile masaüstü otomasyonu, React ve Next.js ile web siteleri.",
@@ -80,8 +80,8 @@ export const lanes: { id: string; name: Text; spans: { from: number; to: number;
     id: 'edu',
     name: { tr: 'Eğitim', en: 'Education' },
     spans: [
-      { from: 2013.7, to: 2017.5, label: { tr: 'Tıbbi sekreterlik', en: 'Medical secretariat' } },
-      { from: 2019.7, to: 2023.5, label: { tr: 'Biyomedikal cihaz', en: 'Biomedical devices' } },
+      { from: 2013.7, to: 2017.5, label: { tr: 'Tıbbi sekreterlik', en: 'Medical admin' } },
+      { from: 2019.7, to: 2023.5, label: { tr: 'Biyomedikal cihaz', en: 'Biomedical' } },
     ],
   },
   {
@@ -159,8 +159,8 @@ export const ui = {
     active: 'Etkin hafta',
     posts: 'Blog yazısı',
     noSignal: 'sinyal yok',
-    scale: 'Her atım bir hafta. Yükseklik logaritmik, bütün yıllar aynı ölçekte.',
-    scaleSmall: 'Her atım dört hafta. Yükseklik logaritmik, bütün yıllar aynı ölçekte.',
+    scale: 'Her atım bir hafta. Yükseklikler karekök ölçekli, bütün yıllar aynı ölçekte.',
+    scaleSmall: 'Her atım dört hafta. Yükseklikler karekök ölçekli, bütün yıllar aynı ölçekte.',
     honest: "Bu çizgi yalnızca GitHub'ı gösterir. Şirketlerin özel depolarında ve kendi başka depolarımda da işler yaptım, hepsi GitHub'a atılmadı.",
     trend: '2013 – 2026',
     codeLane: 'Kod',
@@ -181,8 +181,8 @@ export const ui = {
     active: 'Active weeks',
     posts: 'Blog posts',
     noSignal: 'no signal',
-    scale: 'One beat is one week. Height is logarithmic, same scale for every year.',
-    scaleSmall: 'One beat is four weeks. Height is logarithmic, same scale for every year.',
+    scale: 'One beat is one week. Heights use a square-root scale, the same for every year.',
+    scaleSmall: 'One beat is four weeks. Heights use a square-root scale, the same for every year.',
     honest: 'This line shows GitHub only. I also worked in private company repositories and in other repositories of my own; not everything went to GitHub.',
     trend: '2013 – 2026',
     codeLane: 'Code',
