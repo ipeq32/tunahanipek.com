@@ -2,7 +2,7 @@ import HeaderTemplate from '@/components/templates/HeaderTemplate';
 import SettingsForm from './_features/SettingsForm';
 import { auth } from '@/auth';
 import { hasUserPermission } from '@/lib/auth-roles';
-import { isPrimarySuperAdmin } from '@/lib/admin/users/primary-super-admin';
+import { isPrimarySuperAdminUser } from '@/lib/admin/users/primary-super-admin';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import {
   addressDataToFormValues,
@@ -77,7 +77,7 @@ export default async function SettingPage({
       session.user.email
     );
 
-  const isSiteOwner = isPrimarySuperAdmin(session.user.email);
+  const isSiteOwner = isPrimarySuperAdminUser(session.user);
 
   return (
     <>

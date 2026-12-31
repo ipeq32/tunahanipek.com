@@ -384,3 +384,12 @@ model SiteAiSettings {
   autoTranslateOnSave Boolean    @default(true)
   updatedAt           DateTime   @updatedAt @db.Timestamptz(3)
 }
+
+/// Sunucular arası istek sayacı. `key` özetlenmiş saklanır (IP / e-posta içermez).
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @db.Timestamptz(3)
+
+  @@index([resetAt])
+}

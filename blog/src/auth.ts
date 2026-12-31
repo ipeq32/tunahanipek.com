@@ -11,6 +11,8 @@ import {
 } from '@/lib/oauth/sync-oauth-user';
 import { clearLinkIntent, readLinkIntent } from '@/lib/oauth/link-intent';
 import { getEnabledOAuthProviders } from '@/lib/oauth/config';
+import { resolveVerifiedOAuthEmail } from '@/lib/oauth/verified-email';
+import { normalizeEmail } from '@/lib/auth/normalize-email';
 import { verifyGoogleIdToken } from '@/lib/google/verify-id-token';
 import {
   getAuthSessionUserByEmail,
@@ -154,12 +156,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                   credential,
                   googleClientId
                 );
+
+                if (!payload.email_verified) {
+                  logger.warn('Google One Tap rejected: unverified email');
+                  return null;
+                }
+
                 const user = await syncOAuthUser(
                   {
                     email: payload.email,
                     name: payload.name,
                     image: payload.picture,
-                    emailVerified: payload.email_verified ? new Date() : null,
+                    emailVerified: new Date(),
                   },
                   {
                     type: 'oidc',
@@ -188,36 +196,41 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email: {},
         password: {},
       },
-      async authorize(credentials) {
-        const [{ compare }, { prisma }, { checkRateLimit }] = await Promise.all([
+      async authorize(credentials, request) {
+        const [
+          { compare },
+          { prisma },
+          { getClientIp },
+          { isLoginAttemptAllowed },
+        ] = await Promise.all([
           import('bcryptjs'),
           import('./lib/prisma'),
           import('./lib/rate-limit'),
+          import('./lib/auth/login-rate-limit'),
         ]);
 
         const { email, password } = credentials;
-        const emailKey = String(email).toLowerCase();
+        const rawEmail = String(email).trim();
+        const normalizedEmail = normalizeEmail(rawEmail);
 
-        const { allowed } = checkRateLimit(
-          `login:${emailKey}`,
-          5,
-          15 * 60 * 1000
-        );
-
-        if (!allowed) {
-          logger.warn('Login rate limit exceeded', { emailKey });
+        if (!(await isLoginAttemptAllowed(normalizedEmail, getClientIp(request)))) {
+          logger.warn('Login rate limit exceeded');
           return null;
         }
 
-        const user = await prisma.user.findUnique({
-          where: {
-            email: String(email),
-          },
-          select: {
-            id: true,
-            hashedPassword: true,
-          },
-        });
+        const select = { id: true, hashedPassword: true } as const;
+        // İkinci sorgu, adresi harfleri eşitlenmeden kaydedilmiş eski hesaplar için.
+        const user =
+          (await prisma.user.findUnique({
+            where: { email: normalizedEmail },
+            select,
+          })) ??
+          (rawEmail === normalizedEmail
+            ? null
+            : await prisma.user.findUnique({
+                where: { email: rawEmail },
+                select,
+              }));
 
         if (!user?.hashedPassword) {
           return null;
@@ -257,6 +270,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
 
       try {
+        const verifiedEmail = await resolveVerifiedOAuthEmail(
+          account,
+          profile,
+          user.email
+        );
+
+        if (!verifiedEmail) {
+          await clearLinkIntent();
+          logger.warn('OAuth sign-in rejected: unverified email', {
+            provider: account.provider,
+          });
+          return false;
+        }
+
         const linkIntent = await readLinkIntent();
         const oauthAccount = getOAuthAccountFromSignIn(account, profile);
 
@@ -264,7 +291,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           await linkOAuthAccountToUser(
             linkIntent.userId,
             {
-              email: user.email,
+              email: verifiedEmail,
               name: user.name,
               image: user.image,
               emailVerified: new Date(),
@@ -277,7 +304,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         await syncOAuthUser(
           {
-            email: user.email,
+            email: verifiedEmail,
             name: user.name,
             image: user.image,
             emailVerified: new Date(),
@@ -298,7 +325,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (user && account && isOAuthProvider(account.provider)) {
         const dbUser = token.id
           ? await getAuthSessionUserById(token.id as string)
-          : await getAuthSessionUserByEmail(user.email!);
+          : await getAuthSessionUserByEmail(normalizeEmail(user.email!));
 
         if (dbUser) {
           await populateTokenFromUser(token, dbUser);

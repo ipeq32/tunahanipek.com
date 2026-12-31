@@ -8,9 +8,9 @@ import {
   extractMetaContent,
   htmlLooksLikeAuthPage,
   isInterestingSitePath,
-  isPublicHttpUrl,
   stripHtmlToText,
 } from '@/lib/ai/site-context-parse';
+import { fetchPublicUrl, resolvesToPublicAddress } from '@/lib/net/public-address';
 import { fetchSiteContextWithBrowser } from '@/lib/ai/site-context-browser';
 import { isBrowserUnavailableError } from '@/lib/project-screenshots/browser-errors';
 import { normalizeExternalUrl } from '@/lib/validations/url-field';
@@ -50,13 +50,12 @@ async function fetchHtml(url: string): Promise<string | null> {
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
   try {
-    const response = await fetch(url, {
+    const response = await fetchPublicUrl(url, {
       signal: controller.signal,
       headers: {
         'User-Agent': 'TunahanIPEK-Bot/1.0 (+https://blog.tunahanipek.com)',
         Accept: 'text/html,application/xhtml+xml',
       },
-      redirect: 'follow',
     });
 
     if (!response.ok) {
@@ -139,7 +138,7 @@ export async function fetchSiteContext(
   options: FetchSiteContextOptions = {},
 ): Promise<FetchSiteContextResult | null> {
   const normalized = normalizeExternalUrl(inputUrl);
-  if (!normalized || !isPublicHttpUrl(normalized)) {
+  if (!normalized || !(await resolvesToPublicAddress(normalized))) {
     return null;
   }
 

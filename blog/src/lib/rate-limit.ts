@@ -4,9 +4,9 @@ type RateLimitEntry = {
 };
 
 /**
- * Süreç içi (in-memory) sayaç. Tek instance için yeterlidir; yatay ölçeklemede
- * her instance kendi sayacını tuttuğu için limitler instance başına uygulanır.
- * Çok-instance dağıtımda paylaşımlı bir store (ör. Redis) ile değiştirilmelidir.
+ * Süreç içi (in-memory) sayaç: her sunucu kendi sayacını tutar. Kötüye
+ * kullanıma açık uçlarda bütün sunucuların paylaştığı `checkSharedRateLimit`
+ * kullanılmalıdır.
  */
 const store = new Map<string, RateLimitEntry>();
 

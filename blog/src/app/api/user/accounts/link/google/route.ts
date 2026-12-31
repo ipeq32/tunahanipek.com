@@ -1,5 +1,6 @@
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { requirePermission } from '@/lib/auth/guards';
+import { normalizeEmail } from '@/lib/auth/normalize-email';
 import { verifyGoogleIdToken } from '@/lib/google/verify-id-token';
 import { linkOAuthAccountToUser } from '@/lib/oauth/sync-oauth-user';
 import { logger } from '@/lib/logger';
@@ -34,7 +35,10 @@ export async function POST(request: Request) {
 
     const payload = await verifyGoogleIdToken(parsed.data.credential, googleClientId);
 
-    if (payload.email.toLowerCase() !== context.session.user.email.toLowerCase()) {
+    if (
+      !payload.email_verified ||
+      normalizeEmail(payload.email) !== normalizeEmail(context.session.user.email)
+    ) {
       return NextResponse.json(
         { error: 'Google account email does not match your profile email' },
         { status: 400 }
@@ -47,7 +51,7 @@ export async function POST(request: Request) {
         email: payload.email,
         name: payload.name,
         image: payload.picture,
-        emailVerified: payload.email_verified ? new Date() : null,
+        emailVerified: new Date(),
       },
       {
         type: 'oidc',

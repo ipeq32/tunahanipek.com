@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/email';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/rate-limit';
+import { checkSharedRateLimit } from '@/lib/shared-rate-limit';
 import { logger } from '@/lib/logger';
 import { getSiteOwnerDirect } from '@/lib/site-owner';
 import { contactSchema } from '@/lib/validations/contact';
@@ -9,7 +10,11 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const ipLimit = checkRateLimit(`contact:ip:${ip}`, 5, 60 * 60 * 1000);
+  const ipLimit = await checkSharedRateLimit(
+    `contact:ip:${ip}`,
+    5,
+    60 * 60 * 1000,
+  );
 
   if (!ipLimit.allowed) {
     return NextResponse.json({ message: 'Too many requests' }, { status: 429 });
@@ -23,8 +28,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: 'Invalid input' }, { status: 400 });
     }
 
-    const { name, email, message } = parsed.data;
-    const emailLimit = checkRateLimit(
+    const { name, email, message, referenceCode } = parsed.data;
+
+    // Gizli alanı yalnızca botlar doldurur; başarılı görünür ama e-posta gitmez.
+    if (referenceCode) {
+      return NextResponse.json({ message: 'Message sent' });
+    }
+
+    const emailLimit = await checkSharedRateLimit(
       `contact:email:${email.toLowerCase()}`,
       3,
       60 * 60 * 1000,

@@ -5,7 +5,7 @@ import {
   listWebhookEvents,
   listWebhookSources,
 } from '@/lib/data/webhooks';
-import { isPrimarySuperAdmin } from '@/lib/admin/users/primary-super-admin';
+import { isPrimarySuperAdminUser } from '@/lib/admin/users/primary-super-admin';
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination';
 import { getTranslations } from 'next-intl/server';
 import { redirect } from '@/navigation';
@@ -23,7 +23,7 @@ export default async function AdminWebhooksPage({ params }: Props) {
     return redirect({ href: '/auth/login', locale });
   }
 
-  if (!isPrimarySuperAdmin(session.user.email)) {
+  if (!isPrimarySuperAdminUser(session.user)) {
     return redirect({ href: '/', locale });
   }
 

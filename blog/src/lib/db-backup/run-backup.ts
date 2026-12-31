@@ -10,6 +10,7 @@ import {
 } from '@/lib/public-snapshot/build-from-backup';
 import { clearPublicSnapshotCache } from '@/lib/public-snapshot/load';
 import { uploadPublicSnapshot } from '@/lib/public-snapshot/upload';
+import { pruneExpiredRateLimits } from '@/lib/shared-rate-limit';
 
 export type DatabaseBackupResult = {
   customId: string;
@@ -47,6 +48,11 @@ export async function runDatabaseBackup(): Promise<DatabaseBackupResult> {
   clearPublicSnapshotCache();
 
   const pruned = await pruneOldDatabaseBackups();
+  await pruneExpiredRateLimits().catch((error: unknown) => {
+    logger.warn('Expired rate limit cleanup failed', {
+      error: error instanceof Error ? error.message : 'Unknown error',
+    });
+  });
 
   logger.info('Database backup completed', {
     customId: uploaded.customId,

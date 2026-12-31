@@ -174,7 +174,7 @@ set -e POSTGRES_URL_NON_POOLING
 
 ## Seed admin (geliştirme)
 
-`yarn seed` sonrası: `admin@admin.com` / `1234asdf` (sadece dev ortamı).
+`yarn seed`, ana süper admin adresiyle bir hesap açar. Şifre `SEED_ADMIN_PASSWORD` değişkeninden okunur; boşsa rastgele üretilir ve bir kez ekrana yazılır.
 
 ## Test
 

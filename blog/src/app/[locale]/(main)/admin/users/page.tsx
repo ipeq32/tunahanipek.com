@@ -8,7 +8,7 @@ import { hasUserPermission } from '@/lib/auth-roles';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { getTranslations } from 'next-intl/server';
 import { redirect } from '@/navigation';
-import { isPrimarySuperAdmin } from '@/lib/admin/users/primary-super-admin';
+import { isPrimarySuperAdminUser } from '@/lib/admin/users/primary-super-admin';
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -30,7 +30,7 @@ export default async function AdminUsersPage({ params }: Props) {
   }
 
   const currentUserId = session.user.id;
-  const canManage = isPrimarySuperAdmin(session.user.email);
+  const canManage = isPrimarySuperAdminUser(session.user);
   const t = await getTranslations('Admin.Users');
   const [initialResult, initialRoles] = await Promise.all([
     getAdminUsersPaginated(1, DEFAULT_PAGE_SIZE),

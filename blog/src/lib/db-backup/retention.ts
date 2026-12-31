@@ -85,7 +85,7 @@ export function buildBackupCustomId(date = new Date()): string {
 }
 
 export function buildBackupFileName(customId: string): string {
-  return `${customId}.json.gz`;
+  return `${customId}.json.gz.enc`;
 }
 
 export function buildPublicSnapshotCustomId(date = new Date()): string {

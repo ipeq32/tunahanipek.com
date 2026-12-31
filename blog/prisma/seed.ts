@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { hashSync } from 'bcryptjs';
 import {
   getAccessRoleIdByLegacyRole,
@@ -8,8 +9,20 @@ import { ensureSiteSnippetsSeeded } from '../src/lib/site-snippets/store';
 import { prisma } from '../src/lib/prisma';
 import { seedBlogs } from './seeds/seed-blogs';
 
+/** Repo herkese açık: kodda sabit şifre durmaz. */
+function resolveSeedPassword(): string {
+  const configured = process.env.SEED_ADMIN_PASSWORD;
+  if (configured) return configured;
+
+  const generated = randomBytes(12).toString('base64url');
+  process.stdout.write(
+    `SEED_ADMIN_PASSWORD ayarlı değil. Yönetici yeni oluşturulduysa şifresi: ${generated}\n`
+  );
+  return generated;
+}
+
 async function seedAdminUser() {
-  const password = hashSync('1234asdf', 12);
+  const password = hashSync(resolveSeedPassword(), 12);
   const superAdminRoleId = await getAccessRoleIdByLegacyRole('SUPER_ADMIN');
 
   return prisma.user.upsert({

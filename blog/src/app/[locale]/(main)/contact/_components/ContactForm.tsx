@@ -27,6 +27,7 @@ type FormValues = {
   name: string;
   email: string;
   message: string;
+  referenceCode: string;
 };
 
 export function ContactForm() {
@@ -41,11 +42,12 @@ export function ContactForm() {
       .trim()
       .min(limits.message.min, t('messageError'))
       .max(limits.message.max, t('messageError')),
+    referenceCode: z.string(),
   });
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', email: '', message: '' },
+    defaultValues: { name: '', email: '', message: '', referenceCode: '' },
     ...LIVE_FORM_OPTIONS,
   });
 
@@ -107,6 +109,14 @@ export function ContactForm() {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="absolute -left-[9999px] h-px w-px opacity-0"
+              {...form.register('referenceCode')}
+            />
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}

@@ -6,7 +6,8 @@ import { logger } from '@/lib/logger';
 import { formatAddressLine } from '@/lib/address/format';
 import { registerSchema } from '@/lib/validations/register';
 import type { Prisma } from '@prisma/client';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/rate-limit';
+import { checkSharedRateLimit } from '@/lib/shared-rate-limit';
 import { isPublicRegistrationEnabled } from '@/lib/public-registration';
 
 export const runtime = 'nodejs';
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
   }
 
   const ip = getClientIp(request);
-  const { allowed, retryAfterMs } = checkRateLimit(
+  const { allowed, retryAfterMs } = await checkSharedRateLimit(
     `register:${ip}`,
     REGISTER_LIMIT,
     REGISTER_WINDOW_MS

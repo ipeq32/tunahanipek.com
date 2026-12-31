@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createPasswordResetToken } from '@/lib/password-reset';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/rate-limit';
+import { checkSharedRateLimit } from '@/lib/shared-rate-limit';
 import { logger } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +14,11 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const { allowed } = checkRateLimit(`forgot:${ip}`, 3, 15 * 60 * 1000);
+  const { allowed } = await checkSharedRateLimit(
+    `forgot:${ip}`,
+    3,
+    15 * 60 * 1000
+  );
 
   if (!allowed) {
     return NextResponse.json(

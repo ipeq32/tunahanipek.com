@@ -2,7 +2,9 @@ import { createUploadthing, type FileRouter } from 'uploadthing/next';
 import { UploadThingError } from 'uploadthing/server';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { requireAuth, requirePermission } from '@/lib/auth/guards';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { isPublicRegistrationEnabled } from '@/lib/public-registration';
+import { getClientIp } from '@/lib/rate-limit';
+import { checkSharedRateLimit } from '@/lib/shared-rate-limit';
 import { UPLOAD_CONFIG } from '@/lib/upload-config';
 
 const f = createUploadthing();
@@ -81,8 +83,12 @@ export const ourFileRouter = {
     },
   })
     .middleware(async ({ req }) => {
+      if (!isPublicRegistrationEnabled()) {
+        throw new UploadThingError('Forbidden');
+      }
+
       const ip = getClientIp(req);
-      const { allowed } = checkRateLimit(
+      const { allowed } = await checkSharedRateLimit(
         `avatar-upload:${ip}`,
         AVATAR_UPLOAD_LIMIT,
         AVATAR_UPLOAD_WINDOW_MS
