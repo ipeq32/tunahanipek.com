@@ -1,6 +1,6 @@
 export const site = {
   name: "Tunahan İPEK",
-  profileImage: "/tunahanipek-studio.jpg",
+  profileImage: "/tunahanipek-studio.webp",
   openGraphImage: "/tunahanipek-studio.jpg",
   blogUrl: "https://blog.tunahanipek.com",
   emails: [

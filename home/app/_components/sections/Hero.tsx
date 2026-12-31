@@ -58,6 +58,7 @@ export default async function Hero({ resume }: HeroProps) {
                 width={480}
                 height={560}
                 priority
+                unoptimized
                 className="aspect-[4/5] w-full rounded-2xl object-cover"
               />
             </div>

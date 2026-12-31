@@ -89,6 +89,7 @@ export default async function AboutPage({
               width={96}
               height={96}
               priority
+              unoptimized
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
           </a>

@@ -4,7 +4,6 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { LocaleFallbackBanner } from '@/components/locale-fallback-banner';
 import BlogImage from '@/components/blog/BlogImage';
 import RichContentView from '@/components/content/RichContentView';
-import Image from 'next/image';
 import { Link } from '@/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, User } from 'lucide-react';
@@ -54,7 +53,7 @@ export default async function BlogFeature({ data, locale }: BlogFeatureProps) {
 
         <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-2">
-            <Image
+            <BlogImage
               src={
                 data.author.image ||
                 'https://img.icons8.com/?size=100&id=21441&format=png&color=000000'
