@@ -3,7 +3,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { Pool } from 'pg';
 
-import { isBuildPhase } from '@/lib/build-phase';
+import { isBuildPhase } from './build-phase';
 
 function getConnectionString() {
   return (
