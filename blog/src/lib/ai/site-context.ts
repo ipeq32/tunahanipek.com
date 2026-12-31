@@ -2,13 +2,14 @@ import 'server-only';
 
 import { logger } from '@/lib/logger';
 import {
+  buildPageSnippet,
   extractHeadings,
   extractHtmlTitle,
   extractInternalPaths,
   extractMetaContent,
+  extractSiteSignals,
   htmlLooksLikeAuthPage,
   isInterestingSitePath,
-  stripHtmlToText,
 } from '@/lib/ai/site-context-parse';
 import { fetchPublicUrl, resolvesToPublicAddress } from '@/lib/net/public-address';
 import { fetchSiteContextWithBrowser } from '@/lib/ai/site-context-browser';
@@ -25,6 +26,8 @@ export type SiteContext = {
   metaDescription?: string;
   headings: string[];
   navPaths: string[];
+  /** Sayfanın kodunda görülen işlevler (form, harita, dil sayısı...). */
+  signals: string[];
   sampledPages: Array<{
     path: string;
     title?: string;
@@ -43,7 +46,6 @@ export type FetchSiteContextResult =
 const FETCH_TIMEOUT_MS = 8_000;
 const MAX_HTML_BYTES = 500_000;
 const MAX_EXTRA_PAGES = 4;
-const SNIPPET_LENGTH = 420;
 
 async function fetchHtml(url: string): Promise<string | null> {
   const controller = new AbortController();
@@ -79,10 +81,6 @@ async function fetchHtml(url: string): Promise<string | null> {
   }
 }
 
-function buildPageSnippet(html: string): string {
-  return stripHtmlToText(html).slice(0, SNIPPET_LENGTH);
-}
-
 async function fetchSiteContextPublic(
   normalized: string,
 ): Promise<SiteContext | null> {
@@ -103,6 +101,7 @@ async function fetchSiteContextPublic(
       extractMetaContent(homeHtml, 'property', 'og:description'),
     headings: extractHeadings(homeHtml),
     navPaths,
+    signals: extractSiteSignals(homeHtml),
     sampledPages: [
       {
         path: '/',

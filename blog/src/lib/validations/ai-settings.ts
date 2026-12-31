@@ -18,6 +18,23 @@ export const upsertAiSettingsSchema = z.object({
 
 export const testAiSettingsSchema = upsertAiSettingsSchema;
 
+export const PROJECT_BRIEF_MAX = 1_000;
+
+const briefField = z.string().trim().max(PROJECT_BRIEF_MAX).optional();
+
+/** Proje sahibinin yapay zekâya verdiği bilgiler; saklanmaz, yayınlanmaz. */
+export const projectBriefSchema = z.object({
+  problem: briefField,
+  contribution: briefField,
+  technologies: briefField,
+  challenge: briefField,
+  result: briefField,
+});
+
+export type ProjectBrief = z.infer<typeof projectBriefSchema>;
+
+export const PROJECT_BRIEF_KEYS = projectBriefSchema.keyof().options;
+
 export const aiContentRequestSchema = z.object({
   action: z.enum(['translate', 'expand']),
   contentType: z.enum(['blog', 'project']),
@@ -30,6 +47,7 @@ export const aiContentRequestSchema = z.object({
     description: z.string().optional(),
   }),
   projectUrl: z.string().trim().optional(),
+  projectBrief: projectBriefSchema.optional(),
   authCredentials: siteAuthCredentialsSchema.optional(),
 });
 

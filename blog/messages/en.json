@@ -914,8 +914,8 @@
           "ollama": "An open-source local or self-hosted runtime. No API key required; preferred for privacy and offline use."
         },
         "recommended": {
-          "gemini": "Model: gemini-2.0-flash",
-          "groq": "Model: llama-3.3-70b-versatile",
+          "gemini": "Model: gemini-flash-latest",
+          "groq": "Model: openai/gpt-oss-120b",
           "ollama": "URL: http://localhost:11434 · Model: llama3.2"
         },
         "links": {
@@ -943,7 +943,7 @@
               },
               {
                 "title": "Choose a model",
-                "body": "Use gemini-2.0-flash for a balanced mix of speed, cost, and quality."
+                "body": "Use gemini-flash-latest for a balanced mix of speed, cost, and quality."
               },
               {
                 "title": "Verify",
@@ -967,7 +967,7 @@
               },
               {
                 "title": "Choose a model",
-                "body": "Keep the default llama-3.3-70b-versatile model."
+                "body": "Keep the default openai/gpt-oss-120b model."
               },
               {
                 "title": "Verify",
@@ -1013,7 +1013,7 @@
       "cardTitle": "Generate with AI",
       "translateButton": "Generate {language} translation",
       "expandButton": "Generate professional content",
-      "expandWithSiteHint": "The project URL will be scanned; title and description are used together as input.",
+      "expandWithSiteHint": "The project URL will be scanned; it is used together with the title, the description and the facts above.",
       "translateSuccess": "Translation generated",
       "expandSuccess": "Content generated",
       "translateError": "Could not generate translation",
@@ -1021,6 +1021,30 @@
       "notConfigured": "AI is not configured.",
       "openSettings": "Open settings",
       "notConfiguredContactAdmin": "Only a super admin can configure AI from the Settings page."
+    },
+    "ProjectBrief": {
+      "title": "Facts for the AI (optional)",
+      "description": "The AI can only write what it knows. One sentence each is enough; nothing here is saved or published.",
+      "problem": {
+        "label": "Who uses it, and which problem does it solve?",
+        "placeholder": "Restaurants; orders reach the kitchen without paper"
+      },
+      "contribution": {
+        "label": "What did you do?",
+        "placeholder": "I wrote the server and the courier app"
+      },
+      "technologies": {
+        "label": "Which technologies?",
+        "placeholder": "Next.js, NestJS, PostgreSQL"
+      },
+      "challenge": {
+        "label": "What was hard, or what are you proud of?",
+        "placeholder": "Sales continue when the internet drops"
+      },
+      "result": {
+        "label": "What was the outcome?",
+        "placeholder": "Used in three branches"
+      }
     },
     "SiteAuth": {
       "title": "Site login (optional)",
@@ -1379,6 +1403,8 @@
       "empty": "No published projects yet.",
       "countLabel": "{count, plural, one {# project} other {# projects}}",
       "back": "Back to projects",
+      "technologies": "Technologies used",
+      "otherProjects": "Other projects",
       "visitSite": "Visit site",
       "aboutTitle": "About this project",
       "galleryTitle": "Project gallery",

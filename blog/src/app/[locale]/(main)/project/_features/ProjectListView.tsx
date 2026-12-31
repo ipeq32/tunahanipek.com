@@ -6,26 +6,31 @@ import { ContentUnavailableNotice } from '@/components/layout/content-unavailabl
 import { FeatureCard } from '@/components/layout/feature-card';
 import PaginationComponent from '@/components/pagination';
 import ProjectCard from '@/components/project/ProjectCard';
+import ProjectTechnologies from '@/components/project/ProjectTechnologies';
 import HeaderTemplate from '@/components/templates/HeaderTemplate';
 import type { Locale } from '@/i18n/request';
 import { getPublishedProjectsPaginated } from '@/lib/data/projects';
 import { withPublicDataFallback } from '@/lib/data/with-public-data-fallback';
 import type { ListingQuery } from '@/lib/listing-route';
 import { buildPaginatedResult } from '@/lib/pagination';
+import { parseProjectContent } from '@/lib/project-content';
 import type { ProjectDto } from '@/lib/project-mapper';
 import { queryPublishedProjectsPaginatedFromSnapshot } from '@/lib/public-snapshot/query';
-import { stripHtmlText } from '@/lib/translation-form-utils';
 import { Link } from '@/navigation';
 
 function FeaturedProject({
   project,
   label,
   visitLabel,
+  technologiesLabel,
 }: {
   project: ProjectDto;
   label: string;
   visitLabel: string;
+  technologiesLabel: string;
 }) {
+  const { summary, technologies } = parseProjectContent(project.description);
+
   return (
     <Link
       href={{ pathname: '/project/[id]', params: { id: project.id } }}
@@ -53,14 +58,17 @@ function FeaturedProject({
             {project.title}
           </h3>
           <p className="line-clamp-4 text-sm leading-relaxed text-muted-foreground">
-            {stripHtmlText(project.description)}
+            {summary}
           </p>
-          {project.url && (
-            <span className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/10 px-4 py-2 text-sm font-medium text-teal-600 transition-colors group-hover:bg-teal-500/20 dark:text-teal-400">
-              {visitLabel}
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </span>
-          )}
+          <ProjectTechnologies
+            technologies={technologies}
+            label={technologiesLabel}
+            max={7}
+          />
+          <span className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/10 px-4 py-2 text-sm font-medium text-teal-600 transition-colors group-hover:bg-teal-500/20 dark:text-teal-400">
+            {visitLabel}
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </span>
         </div>
       </article>
     </Link>
@@ -131,6 +139,7 @@ export async function ProjectListView({
               project={featured}
               label={t('featured')}
               visitLabel={t('visit')}
+              technologiesLabel={t('technologies')}
             />
           )}
 
@@ -141,6 +150,7 @@ export async function ProjectListView({
                   key={project.id}
                   project={project}
                   visitLabel={t('visit')}
+                  technologiesLabel={t('technologies')}
                 />
               ))}
             </div>

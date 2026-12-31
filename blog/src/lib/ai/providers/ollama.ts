@@ -1,3 +1,4 @@
+import { DEFAULT_AI_MODELS } from '@/lib/ai/default-models';
 import type { DecryptedAiConfig } from '@/lib/site-ai-settings';
 import {
   AiGenerationError,
@@ -16,7 +17,7 @@ export class OllamaProvider implements AiProviderClient {
       /\/$/,
       '',
     );
-    const model = this.config.ollamaModel || 'llama3.2';
+    const model = this.config.ollamaModel || DEFAULT_AI_MODELS.ollama;
 
     const res = await fetch(`${baseUrl}/api/chat`, {
       method: 'POST',

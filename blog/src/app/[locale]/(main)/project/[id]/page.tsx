@@ -1,11 +1,14 @@
 import BlogImage from '@/components/blog/BlogImage';
 import RichContentView from '@/components/content/RichContentView';
+import ProjectCard from '@/components/project/ProjectCard';
 import ProjectGallery from '@/components/project/ProjectGallery';
+import ProjectTechnologies from '@/components/project/ProjectTechnologies';
 import { LocaleFallbackBanner } from '@/components/locale-fallback-banner';
 import { Link } from '@/navigation';
 import {
   getPublishedProjectById,
   getPublishedProjectIds,
+  getPublishedProjects,
 } from '@/lib/data/projects';
 import { withPublicDataFallback } from '@/lib/data/with-public-data-fallback';
 import { resolvePageLocale } from '@/i18n/page-locale';
@@ -15,13 +18,15 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/json-ld';
 import { buildCreativeWorkJsonLd } from '@/lib/json-ld';
+import { parseProjectContent } from '@/lib/project-content';
+import { queryPublishedProjectsFromSnapshot } from '@/lib/public-snapshot/query';
 import {
   getCanonicalPath,
   getLanguageAlternates,
   getLocalizedPathname,
 } from '@/lib/localized-path';
 import NextLink from 'next/link';
-import { ArrowLeft, ArrowUpRight, ExternalLink, FolderGit2 } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ExternalLink } from 'lucide-react';
 
 type Props = {
   params: Promise<{ locale: string; id: string }>;
@@ -49,9 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: t('notFoundTitle') };
   }
 
-  const plainDescription = project.description
-    .replace(/<[^>]*>/g, '')
-    .slice(0, 160);
+  const { summary } = parseProjectContent(project.description);
   const images = [
     ...(project.image ? [project.image] : []),
     ...(project.gallery ?? []).filter((item) => item !== project.image),
@@ -65,14 +68,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: project.title,
-    description: plainDescription,
+    description: summary,
     alternates: {
       canonical,
       languages,
     },
     openGraph: {
       title: project.title,
-      description: plainDescription,
+      description: summary,
       type: 'article',
       locale,
       url: canonical,
@@ -81,7 +84,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: project.image ? 'summary_large_image' : 'summary',
       title: project.title,
-      description: plainDescription,
+      description: summary,
       images,
     },
   };
@@ -102,9 +105,23 @@ export default async function ProjectDetailPage({ params }: Props) {
   const projectPath = getLocalizedPathname('/project/[id]', locale, {
     '[id]': id,
   });
-  const plainDescription = project.description
-    .replace(/<[^>]*>/g, '')
-    .slice(0, 160);
+  const { summary, lead, body, technologies } = parseProjectContent(
+    project.description,
+  );
+  const { value: allProjects } = await withPublicDataFallback(
+    'project.others',
+    () => getPublishedProjects(locale),
+    [],
+    {
+      fromSnapshot: (snapshot) =>
+        queryPublishedProjectsFromSnapshot(snapshot, locale),
+    },
+  );
+  const position = allProjects.findIndex((item) => item.id === id);
+  const otherProjects = [
+    ...allProjects.slice(position + 1),
+    ...allProjects.slice(0, Math.max(position, 0)),
+  ].slice(0, 3);
 
   return (
     <article key={`${locale}-${id}`} className="min-w-0 w-full max-w-full">
@@ -113,7 +130,7 @@ export default async function ProjectDetailPage({ params }: Props) {
           locale,
           path: projectPath,
           title: project.title,
-          description: plainDescription,
+          description: summary,
           image: project.image,
           url: project.url,
         })}
@@ -136,8 +153,8 @@ export default async function ProjectDetailPage({ params }: Props) {
       )}
 
       <header className="overflow-hidden rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur-sm">
-        {project.image ? (
-          <div className="relative aspect-[2/1] max-h-56 w-full overflow-hidden sm:aspect-[21/9] sm:max-h-80">
+        {project.image && (
+          <div className="relative aspect-[2/1] w-full overflow-hidden border-b border-border/60 sm:aspect-[21/9] sm:max-h-96">
             <BlogImage
               src={project.image}
               alt={project.title}
@@ -145,33 +162,27 @@ export default async function ProjectDetailPage({ params }: Props) {
               priority
               fetchPriority="high"
               sizes="(max-width: 768px) 100vw, 1280px"
-              className="object-cover"
+              className="object-cover object-top sm:object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7">
-              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
-                <FolderGit2 className="h-3.5 w-3.5" aria-hidden />
-                {t('eyebrow')}
-              </span>
-              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl md:text-4xl">
-                {project.title}
-              </h1>
-            </div>
-          </div>
-        ) : (
-          <div className="border-b border-border/60 px-6 py-8 sm:px-8">
-            <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-semibold text-teal-600 dark:text-teal-400">
-              <FolderGit2 className="h-3.5 w-3.5" aria-hidden />
-              {t('eyebrow')}
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
-              {project.title}
-            </h1>
           </div>
         )}
 
-        {project.url && (
-          <div className="flex justify-end px-5 py-5 sm:px-7 sm:py-6">
+        <div className="flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <div className="min-w-0 space-y-4">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
+              {project.title}
+            </h1>
+            {lead && (
+              <p className="max-w-3xl text-base leading-relaxed sm:text-lg">
+                {lead}
+              </p>
+            )}
+            <ProjectTechnologies
+              technologies={technologies}
+              label={t('technologies')}
+            />
+          </div>
+          {project.url && (
             <NextLink
               href={project.url}
               target="_blank"
@@ -181,23 +192,43 @@ export default async function ProjectDetailPage({ params }: Props) {
               {t('visitSite')}
               <ExternalLink className="h-4 w-4" aria-hidden />
             </NextLink>
-          </div>
-        )}
+          )}
+        </div>
       </header>
 
-      <section className="mt-8 rounded-2xl border border-border/60 bg-card/50 p-6 shadow-sm sm:p-8">
-        <div className="mb-5 flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
-            <ArrowUpRight className="h-4 w-4" aria-hidden />
-          </span>
-          <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
-            {t('aboutTitle')}
-          </h2>
-        </div>
-        <RichContentView html={project.description} />
-      </section>
+      {body && (
+        <section className="mt-8 rounded-2xl border border-border/60 bg-card/50 p-6 shadow-sm sm:p-8">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </span>
+            <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+              {t('aboutTitle')}
+            </h2>
+          </div>
+          <RichContentView html={body} />
+        </section>
+      )}
 
       <ProjectGallery images={project.gallery ?? []} title={project.title} />
+
+      {otherProjects.length > 0 && (
+        <section className="mt-12 space-y-5">
+          <h2 className="text-xl font-semibold tracking-tight">
+            {t('otherProjects')}
+          </h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {otherProjects.map((item) => (
+              <ProjectCard
+                key={item.id}
+                project={item}
+                visitLabel={t('visit')}
+                technologiesLabel={t('technologies')}
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </article>
   );
 }

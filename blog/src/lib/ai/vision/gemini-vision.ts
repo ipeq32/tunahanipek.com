@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { DEFAULT_AI_MODELS } from '@/lib/ai/default-models';
 import { extractJsonObject } from '@/lib/ai/parse-response';
 import { AiGenerationError } from '@/lib/ai/types';
 import type { DecryptedAiConfig } from '@/lib/site-ai-settings';
@@ -19,7 +20,7 @@ export async function generateGeminiVisionJson(
     throw new AiGenerationError('Gemini API key is missing');
   }
 
-  const model = config.geminiModel || 'gemini-2.0-flash';
+  const model = config.geminiModel || DEFAULT_AI_MODELS.gemini;
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const parts: GeminiVisionPart[] = [{ text: prompt }];

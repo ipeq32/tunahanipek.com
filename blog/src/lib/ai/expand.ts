@@ -1,7 +1,15 @@
 import 'server-only';
 
-import { extractJsonObject, pickString } from '@/lib/ai/parse-response';
-import { buildExpandPrompt } from '@/lib/ai/prompts';
+import {
+  extractJsonObject,
+  pickString,
+  pickStringArray,
+} from '@/lib/ai/parse-response';
+import {
+  dropBusinessServices,
+  dropUnsupportedTechnologies,
+} from '@/lib/ai/project-facts';
+import { buildExpandPrompt, getProjectListHeadings } from '@/lib/ai/prompts';
 import { fetchSiteContext } from '@/lib/ai/site-context';
 import { generateWithAi } from '@/lib/ai/provider';
 import type { AiUsageMeta } from '@/lib/ai/usage-log';
@@ -10,6 +18,7 @@ import {
   type ContentFields,
   type DecryptedAiConfig,
 } from '@/lib/ai/types';
+import type { ProjectBrief } from '@/lib/validations/ai-settings';
 import { prepareAiRichField } from '@/lib/rich-content';
 import { stripHtmlText } from '@/lib/translation-form-utils';
 import {
@@ -22,6 +31,7 @@ type ExpandParams = {
   language: string;
   fields: ContentFields;
   projectUrl?: string | null;
+  projectBrief?: ProjectBrief;
   authCredentials?: SiteAuthCredentials;
   config?: DecryptedAiConfig;
   usage?: AiUsageMeta;
@@ -29,7 +39,7 @@ type ExpandParams = {
 
 function normalizeFieldsForPrompt(
   contentType: 'blog' | 'project',
-  fields: ContentFields,
+  fields: ContentFields
 ): Record<string, string | undefined> {
   const title = fields.title?.trim() || undefined;
 
@@ -55,7 +65,7 @@ function normalizeFieldsForPrompt(
 
 function sanitizeExpanded(
   contentType: 'blog' | 'project',
-  data: Record<string, unknown>,
+  data: Record<string, unknown>
 ): ContentFields {
   const title = pickString(data, 'title');
 
@@ -92,7 +102,7 @@ function sanitizeExpanded(
 }
 
 export async function expandContent(
-  params: ExpandParams,
+  params: ExpandParams
 ): Promise<ContentFields> {
   let siteContext = null;
 
@@ -112,11 +122,13 @@ export async function expandContent(
     }
   }
 
+  const fields = normalizeFieldsForPrompt(params.contentType, params.fields);
   const prompt = buildExpandPrompt({
     contentType: params.contentType,
     language: params.language,
-    fields: normalizeFieldsForPrompt(params.contentType, params.fields),
+    fields,
     siteContext,
+    brief: params.projectBrief,
   });
 
   const raw = await generateWithAi(prompt, {
@@ -128,5 +140,20 @@ export async function expandContent(
     },
   });
   const parsed = extractJsonObject(raw);
+  const description = pickString(parsed, 'description');
+
+  if (params.contentType === 'project' && description) {
+    const headings = getProjectListHeadings(params.language);
+    parsed.description = dropBusinessServices(
+      dropUnsupportedTechnologies(
+        description,
+        headings.technologies,
+        JSON.stringify([fields, siteContext, params.projectBrief])
+      ),
+      headings.highlights,
+      pickStringArray(parsed, 'businessServices')
+    );
+  }
+
   return sanitizeExpanded(params.contentType, parsed);
 }

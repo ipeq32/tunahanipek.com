@@ -1,3 +1,5 @@
+import { decodeHtmlEntities } from '@/lib/html-entities';
+
 export function stripHtmlToText(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -7,9 +9,80 @@ export function stripHtmlToText(html: string): string {
     .trim();
 }
 
+/** Bundan kısa `<main>`, asıl içerik tarayıcıda çizilen bir kabuktur. */
+const MIN_MAIN_TEXT = 200;
+
+/**
+ * Sayfanın asıl metni. Menü ve alt bilgi her sayfada aynıdır; kısa bir
+ * alıntının tamamını doldurup ürünü anlatan metni dışarıda bırakır.
+ */
+export function extractMainText(html: string): string {
+  const visible = html.replace(
+    /<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi,
+    ' ',
+  );
+  const main = visible.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1];
+  const mainText = main ? stripHtmlToText(main) : '';
+  const text =
+    mainText.length >= MIN_MAIN_TEXT
+      ? mainText
+      : stripHtmlToText(
+          visible
+            .replace(/<title\b[\s\S]*?<\/title>/gi, ' ')
+            .replace(/<(nav|footer)\b[\s\S]*?<\/\1>/gi, ' '),
+        );
+
+  return decodeHtmlEntities(text).replace(/\s+/g, ' ').trim();
+}
+
+const SNIPPET_LENGTH = 1_500;
+
+export function buildPageSnippet(html: string): string {
+  return extractMainText(html).slice(0, SNIPPET_LENGTH);
+}
+
+const SIGNAL_PATTERNS: Array<[RegExp, string]> = [
+  [/\/_next\//, 'built with Next.js'],
+  [/\/wp-content\//, 'built with WordPress'],
+  [/(?:wa\.me|api\.whatsapp\.com)\//i, 'WhatsApp contact link'],
+  [/href=["']tel:/i, 'click-to-call phone link'],
+  [/(?:google\.[a-z.]+\/maps|maps\.google\.)/i, 'Google Maps directions or map'],
+  [/<form\b/i, 'form on the page'],
+  [/<input[^>]+type=["']search["']|role=["']search["']/i, 'on-site search'],
+  [/apps\.apple\.com|play\.google\.com\/store/i, 'mobile app store links'],
+  [/<link[^>]+rel=["']manifest["']/i, 'web app manifest (installable)'],
+];
+
+/** Sayfanın kodunda gerçekten görülen işlevler; modelin tahmin etmesi gerekmez. */
+export function extractSiteSignals(html: string): string[] {
+  const signals = SIGNAL_PATTERNS.filter(([pattern]) => pattern.test(html)).map(
+    ([, label]) => label,
+  );
+
+  const languages = new Set(
+    [...html.matchAll(/hreflang=["']([a-z]{2})(?:-[a-z]+)?["']/gi)].map(
+      (match) => match[1].toLowerCase(),
+    ),
+  );
+  if (languages.size > 1) {
+    signals.push(`available in ${languages.size} languages: ${[...languages].join(', ')}`);
+  }
+
+  const schemaTypes = new Set(
+    [...html.matchAll(/"@type"\s*:\s*"([A-Za-z]+)"/g)].map((match) => match[1]),
+  );
+  if (schemaTypes.size > 0) {
+    signals.push(
+      `structured data for search engines: ${[...schemaTypes].slice(0, 5).join(', ')}`,
+    );
+  }
+
+  return signals;
+}
+
 export function extractHtmlTitle(html: string): string | undefined {
   const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  return match?.[1]?.replace(/\s+/g, ' ').trim();
+  return match?.[1] && decodeHtmlEntities(match[1]).replace(/\s+/g, ' ').trim();
 }
 
 export function extractMetaContent(
@@ -26,7 +99,8 @@ export function extractMetaContent(
     'i',
   );
 
-  return (html.match(forward)?.[1] ?? html.match(reverse)?.[1])?.trim();
+  const content = html.match(forward)?.[1] ?? html.match(reverse)?.[1];
+  return content && decodeHtmlEntities(content).trim();
 }
 
 export function extractHeadings(html: string, limit = 12): string[] {
@@ -35,7 +109,7 @@ export function extractHeadings(html: string, limit = 12): string[] {
   let match = pattern.exec(html);
 
   while (match && headings.length < limit) {
-    const text = stripHtmlToText(match[1] ?? '');
+    const text = decodeHtmlEntities(stripHtmlToText(match[1] ?? ''));
     if (text.length >= 3) {
       headings.push(text);
     }

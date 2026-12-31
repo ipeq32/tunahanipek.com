@@ -86,6 +86,7 @@ export async function POST(request: Request) {
       language: sourceLanguage,
       fields,
       projectUrl: parsed.data.projectUrl,
+      projectBrief: parsed.data.projectBrief,
       authCredentials: parsed.data.authCredentials,
       usage: {
         userId: context.userId,

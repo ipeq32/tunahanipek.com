@@ -913,8 +913,8 @@
           "ollama": "Yerel veya self-hosted çalışan açık kaynak çözüm. API anahtarı gerekmez; veri gizliliği ve offline kullanım için tercih edilir."
         },
         "recommended": {
-          "gemini": "Model: gemini-2.0-flash",
-          "groq": "Model: llama-3.3-70b-versatile",
+          "gemini": "Model: gemini-flash-latest",
+          "groq": "Model: openai/gpt-oss-120b",
           "ollama": "URL: http://localhost:11434 · Model: llama3.2"
         },
         "links": {
@@ -942,7 +942,7 @@
               },
               {
                 "title": "Model seçimi",
-                "body": "Model alanında gemini-2.0-flash kullanın. Dengeli hız, maliyet ve kalite sunar."
+                "body": "Model alanında gemini-flash-latest kullanın. Dengeli hız, maliyet ve kalite sunar."
               },
               {
                 "title": "Doğrulama",
@@ -966,7 +966,7 @@
               },
               {
                 "title": "Model seçimi",
-                "body": "Varsayılan olarak llama-3.3-70b-versatile modelini kullanın."
+                "body": "Varsayılan olarak openai/gpt-oss-120b modelini kullanın."
               },
               {
                 "title": "Doğrulama",
@@ -1012,7 +1012,7 @@
       "cardTitle": "Yapay zeka ile oluştur",
       "translateButton": "{language} çevirisini oluştur",
       "expandButton": "Profesyonel içerik oluştur",
-      "expandWithSiteHint": "Proje URL'si taranacak; başlık ve açıklama birlikte değerlendirilecek.",
+      "expandWithSiteHint": "Proje URL'si taranacak; başlık, açıklama ve yukarıdaki bilgilerle birlikte değerlendirilecek.",
       "translateSuccess": "Çeviri oluşturuldu",
       "expandSuccess": "İçerik oluşturuldu",
       "translateError": "Çeviri oluşturulamadı",
@@ -1020,6 +1020,30 @@
       "notConfigured": "AI yapılandırılmamış.",
       "openSettings": "Ayarlara git",
       "notConfiguredContactAdmin": "Yapılandırma yalnızca süper yönetici tarafından Ayarlar sayfasından yapılabilir."
+    },
+    "ProjectBrief": {
+      "title": "Yapay zekâ için bilgiler (isteğe bağlı)",
+      "description": "Yapay zekâ yalnızca bildiğini yazabilir. Birer cümle yeter; kaydedilmez ve yayınlanmaz.",
+      "problem": {
+        "label": "Kim kullanıyor, hangi sorununu çözüyor?",
+        "placeholder": "Restoranlar; siparişi mutfağa kâğıtsız iletiyor"
+      },
+      "contribution": {
+        "label": "Sen ne yaptın?",
+        "placeholder": "Sunucu tarafını ve kurye uygulamasını yazdım"
+      },
+      "technologies": {
+        "label": "Hangi teknolojiler?",
+        "placeholder": "Next.js, NestJS, PostgreSQL"
+      },
+      "challenge": {
+        "label": "Zorlayan ya da gurur duyduğun kısım?",
+        "placeholder": "İnternet kesilince satışın sürmesi"
+      },
+      "result": {
+        "label": "Sonuç ne oldu?",
+        "placeholder": "Üç şubede kullanılıyor"
+      }
     },
     "SiteAuth": {
       "title": "Site giriş bilgileri (isteğe bağlı)",
@@ -1378,6 +1402,8 @@
       "empty": "Henüz yayımlanmış bir proje yok.",
       "countLabel": "{count, plural, other {# proje}}",
       "back": "Projelere dön",
+      "technologies": "Kullanılan teknolojiler",
+      "otherProjects": "Diğer projeler",
       "visitSite": "Siteyi ziyaret et",
       "aboutTitle": "Bu proje hakkında",
       "galleryTitle": "Proje görselleri",
