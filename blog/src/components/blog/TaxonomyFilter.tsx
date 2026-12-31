@@ -201,7 +201,7 @@ export default function TaxonomyFilter({
         <>
           <span>{t('showAll')}</span>
           {remainingCount > 0 && (
-            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
+            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-foreground/80">
               {remainingCount}
             </span>
           )}
@@ -282,7 +282,7 @@ export default function TaxonomyFilter({
             </span>
           )}
           <Link
-            href={{ pathname: '/blog', query: { page: '1' } }}
+            href="/blog"
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
           >
             <X className="h-3 w-3" aria-hidden />

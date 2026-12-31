@@ -2,7 +2,7 @@ import 'server-only';
 
 import type { Session } from 'next-auth';
 import { auth } from '@/auth';
-import { isPrimarySuperAdmin } from '@/lib/admin/users/primary-super-admin';
+import { isPrimarySuperAdminUser } from '@/lib/admin/users/primary-super-admin';
 import {
   hasPermission,
   type Permission,
@@ -61,7 +61,10 @@ function buildAuthContext(
     userId: session.user.id,
     permissions: access.permissions,
     accessRoleSlug: access.accessRoleSlug,
-    isPrimarySuperAdmin: isPrimarySuperAdmin(access.email),
+    isPrimarySuperAdmin: isPrimarySuperAdminUser({
+      id: session.user.id,
+      email: access.email,
+    }),
   };
 }
 

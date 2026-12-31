@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { prisma } from '@/lib/prisma';
+import { revalidateBlogComments } from '@/lib/revalidate-public';
 import { sanitizeHtml } from '@/lib/sanitize';
 import { formatCommentDate } from '@/lib/comments/format-date';
 import {
@@ -299,7 +300,7 @@ export async function toggleCommentReaction(
 ): Promise<CommentReactionSummary | null> {
   const comment = await prisma.comment.findFirst({
     where: { id: commentId, deletedAt: null, status: 'APPROVED' },
-    select: { id: true },
+    select: { blogId: true },
   });
 
   if (!comment) return null;
@@ -321,6 +322,8 @@ export async function toggleCommentReaction(
       data: { type },
     });
   }
+
+  if (comment.blogId) revalidateBlogComments(comment.blogId);
 
   const reactions = await prisma.commentReaction.findMany({
     where: { commentId },

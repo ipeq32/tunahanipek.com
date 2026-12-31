@@ -6,7 +6,6 @@ import {
   extractInternalPaths,
   extractMetaContent,
   htmlLooksLikeAuthPage,
-  isPublicHttpUrl,
   stripHtmlToText,
 } from '@/lib/ai/site-context-parse';
 
@@ -42,11 +41,6 @@ describe('site-context', () => {
     expect(
       extractInternalPaths(html, new URL('https://example.com')),
     ).toEqual(['/about', '/pricing']);
-  });
-
-  it('rejects private URLs', () => {
-    expect(isPublicHttpUrl('http://localhost:3000')).toBe(false);
-    expect(isPublicHttpUrl('https://www.kshup.com')).toBe(true);
   });
 
   it('strips scripts and tags from snippets', () => {

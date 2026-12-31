@@ -12,7 +12,7 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-export const revalidate = 300;
+export const revalidate = 21600;
 
 export default async function Page({ params }: PageProps) {
   const { locale } = await params;

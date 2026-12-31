@@ -24,7 +24,7 @@ describe('buildBackupCustomId', () => {
   it('formats UTC date with unique suffix', () => {
     const id = buildBackupCustomId(new Date(Date.UTC(2026, 7, 7, 19, 24, 0, 42)));
     expect(id.startsWith('db-backup-2026-08-07-')).toBe(true);
-    expect(buildBackupFileName(id)).toBe(`${id}.json.gz`);
+    expect(buildBackupFileName(id)).toBe(`${id}.json.gz.enc`);
   });
 });
 

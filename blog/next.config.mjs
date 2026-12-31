@@ -1,13 +1,19 @@
+import process from 'node:process';
+
 import createNextIntlPlugin from 'next-intl/plugin';
 import { DeleteSourceMapsPlugin } from 'webpack-delete-sourcemaps-plugin';
 import { SERVERLESS_BROWSER_TRACE_INCLUDES } from './serverless-browser-includes.mjs';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
+/** React geliştirme modunda hata yığınlarını `eval` ile kurar; canlıda gerekmez. */
+const devOnlyEval = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
+
 /**
- * Enforce edilen CSP. `unsafe-inline`/`unsafe-eval`, Next.js runtime ve zengin
- * metin editörü (Quill) için gereklidir. UploadThing yükleme uçları ve Vercel
- * Analytics alan adları connect/script-src'e dahil edilmiştir.
+ * Enforce edilen CSP. `unsafe-inline`, Next.js'in satır içi başlangıç betikleri
+ * için gereklidir; nonce kullanmak her sayfayı dinamik yapıp önbelleği kapatırdı.
+ * UploadThing yükleme uçları ve Vercel Analytics alan adları
+ * connect/script-src'e dahil edilmiştir.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -15,10 +21,10 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",
-  "img-src 'self' https: http: data: blob:",
+  "img-src 'self' https: data: blob:",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline' https://accounts.google.com",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://accounts.google.com",
+  `script-src 'self' 'unsafe-inline'${devOnlyEval} https://va.vercel-scripts.com https://accounts.google.com`,
   "frame-src 'self' https://accounts.google.com",
   "connect-src 'self' https://*.ingest.uploadthing.com https://*.uploadthing.com https://*.ufs.sh https://utfs.io https://va.vercel-scripts.com https://*.vercel-insights.com https://accounts.google.com https://oauth2.googleapis.com https://github.com https://www.linkedin.com https://api.linkedin.com",
   'upgrade-insecure-requests',
@@ -26,12 +32,18 @@ const contentSecurityPolicy = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   serverExternalPackages: ['playwright-core', '@sparticuz/chromium'],
   outputFileTracingIncludes: {
     '/api/ai/project-screenshots': SERVERLESS_BROWSER_TRACE_INCLUDES,
     '/api/ai/content': SERVERLESS_BROWSER_TRACE_INCLUDES,
   },
   images: {
+    /** Her genişlik ayrı bir dönüştürme sayılır; kota için az ve uzun ömürlü tutulur. */
+    qualities: [75],
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [64, 128, 256, 384],
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: [
       { protocol: 'https', hostname: 'utfs.io', pathname: '/**' },
       { protocol: 'https', hostname: '**.ufs.sh', pathname: '/**' },

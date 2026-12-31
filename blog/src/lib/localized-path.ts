@@ -30,7 +30,9 @@ export function getCanonicalPath(
   locale: Locale,
   replacements?: Record<string, string>,
 ): string {
-  return `/${locale}${getLocalizedPathname(route, locale, replacements)}`;
+  const pathname = getLocalizedPathname(route, locale, replacements);
+  // Ana sayfa `/tr`; `/tr/` oraya yönlendirir, asıl adres olamaz.
+  return pathname === '/' ? `/${locale}` : `/${locale}${pathname}`;
 }
 
 export function getLanguageAlternates(

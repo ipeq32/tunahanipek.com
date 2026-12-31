@@ -1,8 +1,11 @@
 import 'server-only';
 
 import type { SiteSnippetType } from '@prisma/client';
-import { revalidateTag, unstable_cache } from 'next/cache';
+import sampleSize from 'lodash/sampleSize';
 
+import { cachePublicQueryWithSnapshot } from '@/lib/data/public-cache';
+import { PUBLIC_CACHE_TAGS } from '@/lib/data/public-cache-tags';
+import { revalidateSiteSnippets } from '@/lib/revalidate-public';
 import type { PageSize } from '@/lib/pagination';
 import {
   queryAllSnippetsForAdmin,
@@ -17,20 +20,34 @@ export type {
   SiteSnippetDto,
 } from '@/lib/site-snippets/types';
 
-const SITE_SNIPPETS_TAG = 'site-snippets';
-
-const getCachedSnippetLines = unstable_cache(
-  async (locale: string, type: SiteSnippetType) =>
+/** Boş dizi dönerse çağıran, çeviri dosyasındaki varsayılan metinleri kullanır. */
+export const getSiteSnippetLines = cachePublicQueryWithSnapshot(
+  'site-snippet-lines',
+  [PUBLIC_CACHE_TAGS.siteSnippets],
+  (locale: string, type: SiteSnippetType) =>
     querySnippetLines(locale, type, true),
-  ['site-snippet-lines'],
-  { revalidate: 300, tags: [SITE_SNIPPETS_TAG] }
+  (snapshot, locale, type) =>
+    (snapshot?.siteSnippets ?? [])
+      .filter(
+        (line) => line.isActive && line.locale === locale && line.type === type,
+      )
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((line) => line.content),
 );
 
-export async function getSiteSnippetLines(
+const ROTATING_LINE_COUNT = 12;
+
+/**
+ * Sırayla dönen metinler için rastgele birkaç satır. Tamamı her sayfanın
+ * HTML'ine eklenmesin diye sınırlıdır; panelde satır yoksa `defaults` kullanılır.
+ */
+export async function pickSnippetLines(
   locale: string,
-  type: SiteSnippetType
+  type: SiteSnippetType,
+  defaults: string[],
 ): Promise<string[]> {
-  return getCachedSnippetLines(locale, type);
+  const lines = await getSiteSnippetLines(locale, type);
+  return sampleSize(lines.length > 0 ? lines : defaults, ROTATING_LINE_COUNT);
 }
 
 export async function getAllSiteSnippetsForAdmin(
@@ -57,6 +74,6 @@ export async function replaceSiteSnippets(
   input: Parameters<typeof replaceSiteSnippetsInDb>[0]
 ) {
   const result = await replaceSiteSnippetsInDb(input);
-  revalidateTag(SITE_SNIPPETS_TAG, { expire: 0 });
+  revalidateSiteSnippets();
   return result;
 }

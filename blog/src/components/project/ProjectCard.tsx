@@ -7,9 +7,14 @@ import { ArrowUpRight } from 'lucide-react';
 type ProjectCardProps = {
   project: ProjectDto;
   visitLabel: string;
+  imageSizes?: string;
 };
 
-export default function ProjectCard({ project, visitLabel }: ProjectCardProps) {
+export default function ProjectCard({
+  project,
+  visitLabel,
+  imageSizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
+}: ProjectCardProps) {
   return (
     <Link
       href={{ pathname: '/project/[id]', params: { id: project.id } }}
@@ -21,7 +26,7 @@ export default function ProjectCard({ project, visitLabel }: ProjectCardProps) {
             src={project.image}
             alt={project.title}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes={imageSizes}
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />

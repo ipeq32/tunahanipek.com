@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from 'next-intl';
 import { TerminalCard, TerminalLine } from '@/components/ui/terminal-card';
-import { DidYouKnow } from '@/components/ui/did-you-know';
 import { logUiError, resolveDisplayErrorMessage } from '@/lib/ui-error';
 
 export default function Error({
@@ -55,8 +54,6 @@ export default function Error({
             <a href="/">{t('Button.back')}</a>
           </Button>
         </div>
-
-        <DidYouKnow variant="inline" className="pt-2" />
       </div>
     </main>
   );

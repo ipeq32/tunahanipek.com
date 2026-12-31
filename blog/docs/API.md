@@ -23,7 +23,7 @@ Base URL: `NEXT_PUBLIC_API_URL` (ör. `http://localhost:3000`)
 
 ## Blog
 
-- `GET /api/blog?page&limit&q&tag&category` — yayınlanmış yazılar
+- `GET /api/blog?page&limit&q&tag&category` — yayınlanmış yazılar (`limit` en fazla sayfa boyutu seçeneklerinin en büyüğü; arama dışındakiler önbellekten)
 - `GET /api/blog/[id]` — yazı detayı
 - `POST /api/blog/add` — yazı oluştur (moderatör+, body: `tags`, `categories` virgüllü string)
 - `PATCH /api/blog/[id]` — güncelle
@@ -45,8 +45,18 @@ Base URL: `NEXT_PUBLIC_API_URL` (ör. `http://localhost:3000`)
 
 ## Taksonomi
 
+Önbellekten sunulur, yazılar değişince yenilenir.
+
 - `GET /api/tags`
 - `GET /api/categories`
+- `GET /api/languages`
+
+## Ana site (`home/`) için
+
+Önbellekten sunulur, ayarlardan değiştirilince yenilenir.
+
+- `GET /api/public/contact` — iletişim e-postaları
+- `GET /api/public/resume` — varsayılan CV; yoksa 404
 
 ## Projeler
 

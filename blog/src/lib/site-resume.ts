@@ -1,12 +1,11 @@
 import 'server-only';
 
-import { unstable_cache } from 'next/cache';
-import { revalidateTag } from 'next/cache';
 
+import { cachePublicQueryWithSnapshot } from '@/lib/data/public-cache';
+import { PUBLIC_CACHE_TAGS } from '@/lib/data/public-cache-tags';
+import { revalidateSiteResume } from '@/lib/revalidate-public';
 import { prisma } from '@/lib/prisma';
 import { deleteUploadedFiles } from '@/lib/uploadthing-server';
-
-export const SITE_RESUME_CACHE_TAG = 'site-resume';
 
 export type SiteResumeRecord = {
   id: string;
@@ -40,10 +39,6 @@ function toRecord(row: SiteResumeRow): SiteResumeRecord {
   };
 }
 
-function revalidateSiteResume(): void {
-  revalidateTag(SITE_RESUME_CACHE_TAG, { expire: 0 });
-}
-
 /** Yönetim paneli için tüm CV'ler (varsayılan önce, sonra en eski). */
 export async function getSiteResumes(): Promise<SiteResumeRecord[]> {
   const rows = await prisma.siteResume.findMany({
@@ -61,22 +56,32 @@ export async function getDefaultSiteResume(): Promise<SiteResumeRecord | null> {
   return row ? toRecord(row) : null;
 }
 
-const getCachedDefaultSiteResume = unstable_cache(
-  async (): Promise<SiteResumeRecord | null> => {
-    try {
-      return await getDefaultSiteResume();
-    } catch {
-      return null;
-    }
-  },
-  ['site-resume'],
-  { revalidate: 300, tags: [SITE_RESUME_CACHE_TAG] },
-);
+/** Önbellekten JSON olarak döndüğü için tarih metin tutulur. */
+export type PublicSiteResume = {
+  url: string;
+  fileName: string;
+  updatedAt: string;
+};
 
 /** Cache'li varsayılan CV. */
-export async function getSiteResume(): Promise<SiteResumeRecord | null> {
-  return getCachedDefaultSiteResume();
-}
+export const getSiteResume = cachePublicQueryWithSnapshot(
+  'site-resume',
+  [PUBLIC_CACHE_TAGS.siteResume],
+  async (): Promise<PublicSiteResume | null> => {
+    const resume = await getDefaultSiteResume();
+    return resume
+      ? {
+          url: resume.url,
+          fileName: resume.fileName,
+          updatedAt: resume.updatedAt.toISOString(),
+        }
+      : null;
+  },
+  (snapshot): PublicSiteResume | null =>
+    snapshot?.siteResume
+      ? { ...snapshot.siteResume, updatedAt: snapshot.createdAt }
+      : null,
+);
 
 /** Yeni CV ekler. İlk CV otomatik olarak varsayılan olur. */
 export async function createSiteResume(data: {

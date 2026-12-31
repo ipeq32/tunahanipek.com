@@ -6,6 +6,7 @@ import {
   updateAdminUserAccessRole,
 } from '@/lib/data/users';
 import { logger } from '@/lib/logger';
+import { revalidateBlogAuthors } from '@/lib/revalidate-public';
 import { updateAdminUserAccessRoleSchema } from '@/lib/validations/admin-user';
 import { NextResponse } from 'next/server';
 
@@ -41,6 +42,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       id,
       parsed.data.accessRoleId
     );
+    revalidateBlogAuthors();
 
     return NextResponse.json({ data });
   } catch (error) {
@@ -67,6 +69,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
     await softDeleteAdminUser(authContext.userId, id);
+    revalidateBlogAuthors();
     return NextResponse.json({ success: true });
   } catch (error) {
     if (error instanceof AdminUserMutationError) {

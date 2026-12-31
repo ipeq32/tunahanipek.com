@@ -1,6 +1,6 @@
 import type { Role } from '@prisma/client';
 import { SYSTEM_ROLE_SLUGS } from '@/lib/auth/permissions';
-import { isPrimarySuperAdmin } from '@/lib/admin/users/primary-super-admin';
+import { isPrimarySuperAdminUser } from '@/lib/admin/users/primary-super-admin';
 import { countActiveSuperAdmins } from '@/lib/data/users';
 import { prisma } from '@/lib/prisma';
 import type { AdminUserMutationErrorCode } from './types';
@@ -18,7 +18,7 @@ export async function assertCanManageUsers(actorId: string): Promise<void> {
     select: { email: true },
   });
 
-  if (!actor || !isPrimarySuperAdmin(actor.email)) {
+  if (!actor || !isPrimarySuperAdminUser({ id: actorId, email: actor.email })) {
     throw new AdminUserMutationError('USER_MANAGEMENT_FORBIDDEN');
   }
 }

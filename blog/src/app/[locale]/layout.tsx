@@ -1,21 +1,31 @@
-import {
-  getMessages,
-  getNow,
-  getTranslations,
-  setRequestLocale,
-} from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
+import { Inter } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { CookieConsent } from '@/components/cookie-consent';
-import InitialLoader from '@/components/loading/InitialLoader';
-import { NavigationLoading } from '@/components/navigation/navigation-loading';
+import { NavigationProgress } from '@/components/navigation/navigation-progress';
+import { ActiveLanguagesProvider } from '@/components/providers/active-languages-provider';
+import { AuthSessionProvider } from '@/components/providers/auth-session-provider';
 import { SiteAnalytics } from '@/components/site-analytics';
+import { pickPublicMessages } from '@/i18n/client-messages';
+import { resolvePageLocale } from '@/i18n/page-locale';
+import { getActiveLanguages } from '@/lib/languages';
 import { getMetadataBase } from '@/lib/page-metadata';
-import { getSiteUrl } from '@/config';
+import { getSiteUrl, locales } from '@/config';
+
+const inter = Inter({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
 
 type LocaleLayoutProps = Readonly<{
   children: ReactNode;
@@ -111,27 +121,38 @@ export default async function LocaleLayout({
   authModal,
   params,
 }: LocaleLayoutProps) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const [messages, now] = await Promise.all([getMessages(), getNow()]);
+  const locale = await resolvePageLocale(params);
+  const [messages, languages] = await Promise.all([
+    getMessages(),
+    getActiveLanguages(),
+  ]);
 
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-    >
-      <NextIntlClientProvider messages={messages} locale={locale} now={now}>
-        <InitialLoader>
-          <NavigationLoading />
-          {children}
-          <Toaster position="bottom-right" />
-          <CookieConsent />
-          <SiteAnalytics />
-        </InitialLoader>
-        {authModal}
-      </NextIntlClientProvider>
-    </ThemeProvider>
+    <html lang={locale} suppressHydrationWarning>
+      <body
+        className={`${inter.variable} flex min-h-dvh flex-col font-sans`}
+        suppressHydrationWarning
+      >
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <NextIntlClientProvider messages={pickPublicMessages(messages)}>
+            <AuthSessionProvider>
+              <ActiveLanguagesProvider languages={languages}>
+                <NavigationProgress />
+                {children}
+                {authModal}
+                <Toaster position="bottom-right" />
+                <CookieConsent />
+                <SiteAnalytics />
+              </ActiveLanguagesProvider>
+            </AuthSessionProvider>
+          </NextIntlClientProvider>
+        </ThemeProvider>
+      </body>
+    </html>
   );
 }

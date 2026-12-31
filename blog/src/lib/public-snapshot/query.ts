@@ -14,6 +14,7 @@ import {
 } from '@/lib/contact/display';
 import { formatAddressLine } from '@/lib/address/format';
 import { getPublishedTranslationLocaleCodes } from '@/lib/published-translation-query';
+import { sortTopics, type BlogTopic } from '@/lib/topics';
 import { IGetBlog } from '@/types/blog';
 
 function reviveBlog(blog: PublicSnapshot['blogs'][number]) {
@@ -139,6 +140,26 @@ export function queryPublishedProjectByIdFromSnapshot(
 
 export function queryCategoriesFromSnapshot(snapshot: PublicSnapshot) {
   return snapshot.categories;
+}
+
+export function queryTopicsFromSnapshot(
+  snapshot: PublicSnapshot,
+  locale: string,
+): BlogTopic[] {
+  const published = snapshot.blogs.filter((blog) =>
+    blogMatchesFilters(blog, locale, {}),
+  );
+
+  return sortTopics(
+    snapshot.categories
+      .map(({ name }) => ({
+        name,
+        posts: published.filter((blog) =>
+          blog.categories.some((category) => category.name === name),
+        ).length,
+      }))
+      .filter((topic) => topic.posts > 0),
+  );
 }
 
 export function queryTagsFromSnapshot(snapshot: PublicSnapshot) {

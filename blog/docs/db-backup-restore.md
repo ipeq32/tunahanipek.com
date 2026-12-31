@@ -7,7 +7,7 @@ Haftalık Vercel Cron (`0 3 * * 0` UTC) iki şey üretir:
 1. **Full DB yedeği** (`db-backup-YYYY-MM-DD`) — felaket kurtarma / restore
 2. **Public snapshot** (`public-snapshot-latest`) — secret’sız okuma kopyası (blog, proje, dil, taxonomy, site owner). DB kapalıyken public GET’ler buradan beslenir.
 
-Neon compute hours bitince admin/yazma yine çalışmaz; public sayfalar son snapshot ile okunur kalır. Full restore için yine yeni Postgres + dump gerekir.
+Neon compute hours bitince admin/yazma yine çalışmaz; public sayfalar önbellekteki son hâliyle, önbellekte yoksa son snapshot ile okunur kalır. Full restore için yine yeni Postgres + dump gerekir.
 
 ## Otomatik yedek
 
@@ -22,10 +22,18 @@ Neon compute hours bitince admin/yazma yine çalışmaz; public sayfalar son sna
 
 UploadThing silinen `customId`’yi hemen yeniden kullanmaya izin vermez. Bu yüzden her yedek `db-backup-YYYY-MM-DD-<unique>` alır; yüklemeden önce silme yapılmaz.
 
+### Şifreleme
+
+Full yedek, yüklenmeden önce AES-256-GCM ile şifrelenir (`.json.gz.enc`). Anahtar `BACKUP_ENCRYPTION_KEY`, o yoksa `NEXTAUTH_SECRET` değişkeninden türetilir. **Anahtarı parola yöneticisinde de sakla:** kaybolursa yedek açılamaz, değişirse eski yedekler için eski anahtar gerekir.
+
+Bu değişiklikten önce yüklenen `.json.gz` yedekler şifresizdir.
+
 ### Gerekli env (Vercel)
 
 - `CRON_SECRET` — güçlü rastgele string; Vercel Cron bunu Bearer olarak gönderir
 - `UPLOADTHING_TOKEN` — zaten kullanılıyor
+- `BACKUP_ENCRYPTION_KEY` — `openssl rand -base64 32`; boşsa `NEXTAUTH_SECRET` kullanılır
+- `UPLOADTHING_PRIVATE_FILES` — UploadThing’de özel dosya açıksa `true`
 - `POSTGRES_PRISMA_URL` / `POSTGRES_URL_NON_POOLING`
 
 ### Manuel tetikleme
@@ -39,13 +47,10 @@ Başarıda `{ ok: true, customId, bytes, publicSnapshot, pruned, rowCounts }` d�
 
 ## Yedeği indirme
 
-1. UploadThing dashboard’da `db-backup-*.json.gz` veya `public-snapshot-latest.json.gz` bul, veya
+1. UploadThing dashboard’da `db-backup-*.json.gz.enc` (eskiler `.json.gz`) veya `public-snapshot-latest.json.gz` bul, veya
 2. Sunucuda `UTApi.getSignedURL(customId, { keyType: 'customId' })` kullan.
 
-```bash
-gunzip -k db-backup-YYYY-MM-DD.json.gz
-# → db-backup-YYYY-MM-DD.json
-```
+Dosyayı elle açman gerekmez: geri yükleme betiği `.json.gz.enc`, `.json.gz` ve `.json` biçimlerini okur.
 
 ## Geri yükleme (özet)
 
@@ -65,12 +70,13 @@ yarn db:migrate:deploy
 4. Dump’ı içe aktar:
 
 ```bash
-yarn db:restore-backup path/to/db-backup-YYYY-MM-DD.json
+# Şifreli yedek için, yedeği alan ortamdaki anahtar gerekir
+BACKUP_ENCRYPTION_KEY=… yarn db:restore-backup path/to/db-backup-YYYY-MM-DD.json.gz.enc
 ```
 
 Script tabloları FK sırasıyla `createMany` ile yazar; `_BlogToTag` / `_BlogToCategory` join’lerini ve Comment self-relation’ı iki geçişte bağlar.
 
-5. Vercel’de env kaydet → redeploy (veya env-only restart).
+5. Vercel’de env kaydet → **yeniden dağıt**. Public sayfalar içerik panelden değişene kadar önbellekte kalır; veritabanına doğrudan yazılan kayıtlar (restore, `yarn seed`, elle SQL) ancak yeni dağıtımla görünür.
 6. `GET /api/health` ile `db: ok` doğrula.
 
 ## Notlar

@@ -386,31 +386,6 @@
     }
   }
 
-  .preloader-overlay {
-    @apply fixed inset-0 z-[200] flex items-center justify-center;
-    background: radial-gradient(
-      circle at 50% 35%,
-      hsl(var(--accent) / 0.12),
-      hsl(var(--background) / 0.92) 65%
-    );
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-
-  .dark .preloader-overlay {
-    background: radial-gradient(
-      circle at 50% 35%,
-      hsl(199 89% 48% / 0.14),
-      hsl(222 47% 6% / 0.9) 65%
-    );
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-
-  .preloader-content {
-    @apply relative z-[101];
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .st0,
     .st1,
@@ -419,10 +394,6 @@
       animation: none;
       stroke-dashoffset: 0;
       opacity: 1;
-    }
-
-    .preloader-overlay {
-      display: none;
     }
   }
 }

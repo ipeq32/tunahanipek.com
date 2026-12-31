@@ -2,17 +2,25 @@
  * Mantıksal DB yedeğini hedef Postgres'e geri yükler.
  *
  * Kullanım (blog dizininden):
- *   yarn ts-node -P prisma/tsconfig.json scripts/restore-db-backup.ts path/to/db-backup-YYYY-MM-DD.json
+ *   yarn ts-node -P prisma/tsconfig.json scripts/restore-db-backup.ts path/to/db-backup-YYYY-MM-DD.json.gz.enc
+ *
+ * `.json` ve `.json.gz` (eski yedekler) de kabul edilir. Şifreli dosya için yedeği
+ * alan ortamdaki BACKUP_ENCRYPTION_KEY (yoksa NEXTAUTH_SECRET) ayarlı olmalı.
  *
  * Önkoşul: hedef DB'de `yarn db:migrate:deploy` çalışmış olmalı (boş şema).
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 import { DB_BACKUP_FORMAT_VERSION } from '../src/lib/db-backup/constants';
+import {
+  decryptBackup,
+  isEncryptedBackup,
+} from '../src/lib/db-backup/encryption';
 
 type BackupPayload = {
   version: number;
@@ -26,6 +34,17 @@ function getConnectionString() {
     process.env.POSTGRES_PRISMA_URL ??
     process.env.DATABASE_URL
   );
+}
+
+function readBackupJson(path: string): string {
+  let data: Buffer = readFileSync(path);
+  if (isEncryptedBackup(data)) {
+    data = decryptBackup(data);
+  }
+  if (data[0] === 0x1f && data[1] === 0x8b) {
+    data = gunzipSync(data);
+  }
+  return data.toString('utf8');
 }
 
 function requireTables(payload: BackupPayload, key: string): unknown[] {
@@ -52,9 +71,7 @@ async function main() {
   }
 
   const absolutePath = resolve(process.cwd(), inputPath);
-  const payload = JSON.parse(
-    readFileSync(absolutePath, 'utf8'),
-  ) as BackupPayload;
+  const payload = JSON.parse(readBackupJson(absolutePath)) as BackupPayload;
 
   if (payload.version !== DB_BACKUP_FORMAT_VERSION) {
     throw new Error(
@@ -93,6 +110,21 @@ async function main() {
     const siteAiSettingsRows = requireTables(payload, 'SiteAiSettings');
 
     await prisma.$transaction(async (tx) => {
+      const existingRows = (await tx.user.count()) + (await tx.blog.count());
+      if (existingRows > 0) {
+        throw new Error(
+          'Target database already has users or posts. Restore only into an empty, migrated database.',
+        );
+      }
+
+      // Migration'lar bu satırları kendi kimlikleriyle ekler; yedektekiler farklı
+      // kimlik taşıdığından silinmezse yabancı anahtarlar tutmaz.
+      await tx.rolePermission.deleteMany();
+      await tx.permission.deleteMany();
+      await tx.accessRole.deleteMany();
+      await tx.language.deleteMany();
+      await tx.siteSnippet.deleteMany();
+
       if (permissionRows.length > 0) {
         await tx.permission.createMany({
           data: permissionRows as never,
@@ -256,7 +288,7 @@ async function main() {
           skipDuplicates: true,
         });
       }
-    });
+    }, { maxWait: 10_000, timeout: 120_000 });
 
     process.stdout.write(
       `Restore completed from ${absolutePath} (createdAt=${payload.createdAt})\n`,

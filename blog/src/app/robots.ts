@@ -20,6 +20,10 @@ export default function robots(): MetadataRoute.Robots {
         '/*/admin/',
         '/*/setting',
         '/*/profile',
+        // Arama ve sayfa boyu adresleri aynı içeriğin sınırsız kopyasıdır.
+        '/*/listing/',
+        '/*?*q=',
+        '/*?*limit=',
       ],
     },
     sitemap: `${host}/sitemap.xml`,

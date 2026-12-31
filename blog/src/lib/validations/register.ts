@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { addressDataSchema } from '@/lib/address/types';
+import { normalizeEmail } from '@/lib/auth/normalize-email';
 
 export const registerSchema = z
   .object({
-    email: z.string().email(),
+    email: z.string().trim().email().transform(normalizeEmail),
     password: z.string().min(6),
     passwordConfirm: z.string().min(6),
     name: z.string().min(3),

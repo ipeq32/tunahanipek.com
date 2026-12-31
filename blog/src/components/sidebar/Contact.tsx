@@ -16,17 +16,20 @@ import { ToggleTheme } from '../toggle-theme';
 import ToggleLanguage from '../toggle-language';
 import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/request';
-import type { OfficeHoursSnapshot } from '@/lib/office-hours';
+import { isOfficeOpen } from '@/lib/office-hours';
 import { SiteContainer } from '@/components/layout/site-container';
+import { useEffect, useState } from 'react';
 
 type NavContactProps = {
-  officeHours: OfficeHoursSnapshot;
   locale: Locale;
 };
 
-const NavContact = ({ officeHours, locale }: NavContactProps) => {
+const NavContact = ({ locale }: NavContactProps) => {
   const t = useTranslations('Navbar.Contact');
-  const { isOpen, currentDay } = officeHours;
+  // Sayfa önbellekten geldiği için "şu an açık mı" tarayıcıda hesaplanır.
+  const [isOpen, setIsOpen] = useState<boolean | null>(null);
+
+  useEffect(() => setIsOpen(isOfficeOpen()), []);
 
   return (
     <div className="border-b border-border/40 bg-brand-muted/50 dark:bg-secondary/50">
@@ -45,7 +48,7 @@ const NavContact = ({ officeHours, locale }: NavContactProps) => {
             <Clock3 width={14} height={14} className="animate-spin-slow text-muted-foreground" />
             <div
               className={`max-w-[250px] overflow-hidden border-b max-sm:hidden ${
-                isOpen ? 'border-teal-500/50' : 'border-rose-400/50'
+                isOpen === false ? 'border-rose-400/50' : 'border-teal-500/50'
               }`}
               style={{
                 maskImage:
@@ -57,16 +60,17 @@ const NavContact = ({ officeHours, locale }: NavContactProps) => {
                 <span aria-hidden="true">{t('time')}</span>
               </div>
             </div>
-            <span className="hidden text-muted-foreground max-sm:block">{currentDay}</span>
-            <span
-              className={
-                isOpen
-                  ? 'font-medium text-teal-600 dark:text-teal-400'
-                  : 'font-medium text-rose-500'
-              }
-            >
-              {isOpen ? t('Status.open') : t('Status.close')}
-            </span>
+            {isOpen !== null && (
+              <span
+                className={
+                  isOpen
+                    ? 'font-medium text-teal-600 dark:text-teal-400'
+                    : 'font-medium text-rose-500'
+                }
+              >
+                {isOpen ? t('Status.open') : t('Status.close')}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-3">

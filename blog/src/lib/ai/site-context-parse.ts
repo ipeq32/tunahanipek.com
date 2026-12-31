@@ -84,33 +84,6 @@ export function extractInternalPaths(html: string, baseUrl: URL): string[] {
   return [...paths];
 }
 
-export function isPublicHttpUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    if (!['http:', 'https:'].includes(parsed.protocol)) {
-      return false;
-    }
-
-    const host = parsed.hostname.toLowerCase();
-    if (host === 'localhost' || host.endsWith('.local')) {
-      return false;
-    }
-
-    if (
-      /^127\./.test(host) ||
-      /^10\./.test(host) ||
-      /^192\.168\./.test(host) ||
-      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
-    ) {
-      return false;
-    }
-
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export function htmlLooksLikeAuthPage(html: string): boolean {
   const hasPasswordField = /<input[^>]+type=["']password["']/i.test(html);
   const hasAuthPath = AUTH_PATH_PATTERN.test(html);

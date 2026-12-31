@@ -1,10 +1,8 @@
 {
   "HomePage": {
-    "badge": "Blog & Portfolyo",
     "title": "Tunahan İPEK",
     "description": "Yazılım, seyahat ve deneyimlerimi paylaştığım kişisel blog ve portfolyo.",
     "ctaBlog": "Blogları keşfet",
-    "ctaAbout": "Hakkımda",
     "ctaProjects": "Projeler",
     "recentPosts": "Son yazılar",
     "statPosts": "Yazı",
@@ -15,13 +13,21 @@
     "ctaSectionTitle": "Birlikte çalışalım",
     "ctaSectionDescription": "Bir proje fikrin mi var, yoksa sadece merhaba mı demek istiyorsun? Bana ulaş.",
     "ctaContact": "İletişime geç",
-    "contactTitle": "İletişim bilgileri",
-    "contactDescription": "Ayarlardan güncellediğiniz bilgiler burada görünür.",
     "contactPersonalEmail": "Kişisel e-posta",
     "contactCorporateEmail": "Kurumsal e-posta",
     "contactPhone": "Telefon",
     "contactAddress": "Adres",
-    "contactWebsite": "Web sitesi"
+    "contactWebsite": "Web sitesi",
+    "heroLead": "Full stack geliştiriyorum, altyapısını da kendim kuruyorum. Next.js, NestJS, Kubernetes ve güvenlik üzerine öğrendiklerimi burada yazıyorum.",
+    "portraitAlt": "Tunahan İPEK, dizüstü bilgisayarının başında",
+    "latestPost": "Son yazı",
+    "topicsTitle": "Konular",
+    "topicsDescription": "Merak ettiğin başlıktan başla.",
+    "careerTitle": "Kariyer",
+    "careerLink": "Tüm geçmişim",
+    "techTitle": "Kullandığım teknolojiler",
+    "techLink": "Tüm liste",
+    "topicPosts": "{count} yazı"
   },
   "Service": {
     "Unavailable": {
@@ -1908,9 +1914,6 @@
         }
       }
     }
-  },
-  "Loader": {
-    "ariaLabel": "Sayfa yükleniyor"
   },
   "A11y": {
     "skipToContent": "Ana içeriğe geç",

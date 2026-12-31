@@ -1,5 +1,6 @@
 import type { Account, User } from '@prisma/client';
 import { getDefaultAccessRoleId } from '@/lib/auth/access-roles';
+import { normalizeEmail } from '@/lib/auth/normalize-email';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 
@@ -56,8 +57,7 @@ export async function linkOAuthAccountToUser(
     throw new Error('User not found for OAuth account linking');
   }
 
-  const profileEmail = profile.email.toLowerCase().trim();
-  if (profileEmail !== user.email.toLowerCase()) {
+  if (normalizeEmail(profile.email) !== normalizeEmail(user.email)) {
     throw new Error('OAuth email does not match account email');
   }
 
@@ -115,7 +115,7 @@ export async function syncOAuthUser(
   profile: OAuthProfileInput,
   account: OAuthAccountInput
 ): Promise<SyncOAuthUserResult> {
-  const email = profile.email.toLowerCase().trim();
+  const email = normalizeEmail(profile.email);
   const accountData = buildAccountData(account);
 
   const existingUser = await prisma.user.findUnique({
@@ -171,7 +171,7 @@ export async function syncOAuthUser(
       email,
       name: profile.name?.trim() || email.split('@')[0] || 'User',
       image: profile.image ?? null,
-      emailVerified: profile.emailVerified ?? new Date(),
+      emailVerified: profile.emailVerified ?? null,
       accessRoleId: defaultAccessRoleId,
       accounts: {
         create: accountData,

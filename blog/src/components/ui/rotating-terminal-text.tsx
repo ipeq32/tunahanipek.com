@@ -1,7 +1,6 @@
 'use client';
 
-import { ComponentType, useEffect, useState } from 'react';
-import { LucideProps } from 'lucide-react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { TerminalCard, TerminalCursor } from '@/components/ui/terminal-card';
 import { cn } from '@/lib/utils';
 
@@ -47,7 +46,8 @@ type RotatingTerminalTextProps = {
   fileName?: string;
   label?: string;
   prompt?: string;
-  icon?: ComponentType<LucideProps>;
+  /** `<Ghost />` gibi hazır öge: sunucu bileşeni ikonun kendisini gönderemez. */
+  icon?: ReactNode;
   intervalMs?: number;
   className?: string;
 };
@@ -59,7 +59,7 @@ export function RotatingTerminalText({
   fileName,
   label,
   prompt = '#',
-  icon: Icon,
+  icon,
   intervalMs = 6000,
   className,
 }: RotatingTerminalTextProps) {
@@ -112,7 +112,14 @@ export function RotatingTerminalText({
           className,
         )}
       >
-        {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-teal-500" aria-hidden="true" />}
+        {icon && (
+          <span
+            className="shrink-0 text-teal-500 [&_svg]:h-3.5 [&_svg]:w-3.5"
+            aria-hidden="true"
+          >
+            {icon}
+          </span>
+        )}
         {text}
       </p>
     );
@@ -122,9 +129,9 @@ export function RotatingTerminalText({
 
   return (
     <TerminalCard fileName={fileName} className={className} bodyClassName={s.padding}>
-      {(label || Icon) && (
-        <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-teal-400">
-          {Icon && <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
+      {(label || icon) && (
+        <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-teal-400 [&_svg]:h-3.5 [&_svg]:w-3.5">
+          {icon}
           {label}
         </div>
       )}

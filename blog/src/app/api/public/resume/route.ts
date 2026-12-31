@@ -1,36 +1,13 @@
 import { NextResponse } from 'next/server';
-import { getSiteResume } from '@/lib/site-resume';
-import { logger } from '@/lib/logger';
 
-export const revalidate = 300;
+import { getSiteResume } from '@/lib/site-resume';
+
+/** Önbellekten sunulur; CV değişince `revalidateSiteResume` yeniler. */
+export const dynamic = 'force-static';
 
 export async function GET() {
-  try {
-    const resume = await getSiteResume();
-
-    if (!resume) {
-      return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    }
-
-    return NextResponse.json(
-      {
-        url: resume.url,
-        fileName: resume.fileName,
-        updatedAt: resume.updatedAt.toISOString(),
-      },
-      {
-        headers: {
-          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-        },
-      }
-    );
-  } catch (error) {
-    logger.error('Failed to fetch public resume', {
-      error: error instanceof Error ? error.message : 'Unknown error',
-    });
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
-  }
+  const resume = await getSiteResume();
+  return resume
+    ? NextResponse.json(resume)
+    : NextResponse.json({ error: 'Not found' }, { status: 404 });
 }

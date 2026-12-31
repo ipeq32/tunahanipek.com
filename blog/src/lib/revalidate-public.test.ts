@@ -1,70 +1,66 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { revalidatePathMock } = vi.hoisted(() => ({
+const { revalidatePathMock, revalidateTagMock } = vi.hoisted(() => ({
   revalidatePathMock: vi.fn(),
+  revalidateTagMock: vi.fn(),
 }));
 
 vi.mock('next/cache', () => ({
   revalidatePath: revalidatePathMock,
-}));
-
-vi.mock('@/navigation', () => ({
-  getPathname: ({
-    locale,
-    href,
-  }: {
-    locale: string;
-    href: string | { pathname: string; params: Record<string, string> };
-  }) => {
-    if (typeof href === 'string') {
-      if (href === '/') return '/';
-      if (href === '/blog') return '/blog';
-      if (href === '/project') return locale === 'tr' ? '/proje' : '/project';
-      return href;
-    }
-    if (href.pathname === '/blog/[id]') return `/blog/${href.params.id}`;
-    if (href.pathname === '/project/[id]') {
-      return locale === 'tr'
-        ? `/proje/${href.params.id}`
-        : `/project/${href.params.id}`;
-    }
-    return href.pathname;
-  },
+  revalidateTag: revalidateTagMock,
 }));
 
 import {
-  revalidateBlogDetail,
-  revalidateBlogList,
-  revalidateProjectDetail,
+  revalidateBlog,
+  revalidateBlogAuthors,
+  revalidateBlogComments,
+  revalidateProject,
 } from './revalidate-public';
+
+const expiredTags = () => revalidateTagMock.mock.calls.map(([tag]) => tag);
+const paths = () => revalidatePathMock.mock.calls.map(([path]) => path);
 
 describe('revalidate-public', () => {
   beforeEach(() => {
     revalidatePathMock.mockClear();
+    revalidateTagMock.mockClear();
   });
 
-  it('revalidateBlogList invalidates home and blog for each locale', () => {
-    revalidateBlogList();
+  it('refreshes every page that lists posts and the post itself', () => {
+    revalidateBlog('post-1');
 
-    expect(revalidatePathMock).toHaveBeenCalledWith('/en');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/tr');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/en/blog');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/tr/blog');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/sitemap.xml');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/feed.xml');
+    expect(expiredTags()).toEqual([
+      'published-blogs',
+      'blog-tags',
+      'blog-categories',
+    ]);
+    expect(paths()).toEqual(['/tr/blog/post-1', '/en/blog/post-1']);
   });
 
-  it('revalidateBlogDetail includes post path', () => {
-    revalidateBlogDetail('post-1');
-
-    expect(revalidatePathMock).toHaveBeenCalledWith('/en/blog/post-1');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/tr/blog/post-1');
+  it('expires tags immediately instead of serving stale content once more', () => {
+    revalidateBlog('post-1');
+    expect(revalidateTagMock.mock.calls[0]?.[1]).toEqual({ expire: 0 });
   });
 
-  it('revalidateProjectDetail uses localized project paths', () => {
-    revalidateProjectDetail('proj-1');
+  it('touches only the post page for a comment', () => {
+    revalidateBlogComments('post-1');
 
-    expect(revalidatePathMock).toHaveBeenCalledWith('/en/project/proj-1');
-    expect(revalidatePathMock).toHaveBeenCalledWith('/tr/proje/proj-1');
+    expect(expiredTags()).toEqual([]);
+    expect(paths()).toEqual(['/tr/blog/post-1', '/en/blog/post-1']);
+  });
+
+  it('uses the route file path, not the translated Turkish address', () => {
+    revalidateProject('proj-1');
+
+    expect(expiredTags()).toEqual(['published-projects']);
+    expect(paths()).toEqual(['/tr/project/proj-1', '/en/project/proj-1']);
+  });
+
+  it('refreshes all post pages when an author changes', () => {
+    revalidateBlogAuthors();
+    expect(revalidatePathMock).toHaveBeenCalledWith(
+      '/[locale]/(main)/blog/[id]',
+      'page',
+    );
   });
 });

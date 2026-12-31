@@ -1,20 +1,19 @@
-'use client';
-
 import BlogImage from '@/components/blog/BlogImage';
 import { Link } from '@/navigation';
 import { IGetBlog } from '@/types/blog';
 import { stripHtmlText } from '@/lib/translation-form-utils';
-import { useFormatter, useNow } from 'next-intl';
+import { useFormatter } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { ArrowUpRight } from 'lucide-react';
 
 type BlogCardProps = {
   blog: IGetBlog;
+  /** Ekran açılır açılmaz görünen kart; görseli beklemeden indirilir. */
+  priority?: boolean;
 };
 
-export default function BlogCard({ blog }: BlogCardProps) {
+export default function BlogCard({ blog, priority = false }: BlogCardProps) {
   const format = useFormatter();
-  const now = useNow({ updateInterval: 60_000 });
   const createdAt = new Date(blog.createdAt);
 
   return (
@@ -29,6 +28,8 @@ export default function BlogCard({ blog }: BlogCardProps) {
           alt={blog.title}
           width={640}
           height={400}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -41,8 +42,8 @@ export default function BlogCard({ blog }: BlogCardProps) {
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span className="font-medium text-foreground/80">{blog.author.name}</span>
-            <time dateTime={createdAt.toISOString()} suppressHydrationWarning>
-              {format.relativeTime(createdAt, now)}
+          <time dateTime={createdAt.toISOString()}>
+            {format.dateTime(createdAt, { dateStyle: 'medium' })}
           </time>
         </div>
 

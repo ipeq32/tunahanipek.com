@@ -1,10 +1,10 @@
-import { getAllTags } from '@/lib/blog-taxonomy';
-import { TAXONOMY_CACHE_HEADERS } from '@/lib/api-cache';
 import { NextResponse } from 'next/server';
 
-export const revalidate = 300;
+import { getAllTags } from '@/lib/blog-taxonomy';
+
+/** Önbellekten sunulur; yazılar değişince etiketiyle birlikte yenilenir. */
+export const dynamic = 'force-static';
 
 export async function GET() {
-  const data = await getAllTags();
-  return NextResponse.json({ data }, { headers: TAXONOMY_CACHE_HEADERS });
+  return NextResponse.json({ data: await getAllTags() });
 }

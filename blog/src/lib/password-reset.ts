@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { normalizeEmail } from '@/lib/auth/normalize-email';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { defaultLocale, getSiteUrl, locales } from '@/config';
@@ -15,7 +16,7 @@ function resolveLocale(locale?: string) {
 
 export async function createPasswordResetToken(email: string, locale?: string) {
   const user = await prisma.user.findUnique({
-    where: { email: email.toLowerCase(), deletedAt: null },
+    where: { email: normalizeEmail(email), deletedAt: null },
   });
 
   if (!user) {

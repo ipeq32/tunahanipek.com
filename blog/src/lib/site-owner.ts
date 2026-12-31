@@ -1,7 +1,5 @@
 import 'server-only';
 
-import { unstable_cache } from 'next/cache';
-import { revalidateTag } from 'next/cache';
 
 import { PRIMARY_SUPER_ADMIN_EMAIL } from '@/lib/admin/users/primary-super-admin';
 import { formatAddressLine } from '@/lib/address/format';
@@ -14,9 +12,10 @@ import {
   formatAddressShort,
   resolvePublicEmail,
 } from '@/lib/contact/display';
+import { cachePublicQueryWithSnapshot } from '@/lib/data/public-cache';
+import { PUBLIC_CACHE_TAGS } from '@/lib/data/public-cache-tags';
 import { prisma } from '@/lib/prisma';
-
-export const SITE_OWNER_CACHE_TAG = 'site-owner';
+import { querySiteOwnerFromSnapshot } from '@/lib/public-snapshot/query';
 
 export type SiteOwnerProfile = {
   name: string;
@@ -91,35 +90,13 @@ async function querySiteOwner(): Promise<SiteOwnerProfile | null> {
   return mapSiteOwner(user);
 }
 
-const getCachedSiteOwner = unstable_cache(
-  async (): Promise<SiteOwnerProfile | null> => {
-    try {
-      return await querySiteOwner();
-    } catch {
-      try {
-        const { loadPublicSnapshot } = await import('@/lib/public-snapshot/load');
-        const { querySiteOwnerFromSnapshot } = await import(
-          '@/lib/public-snapshot/query'
-        );
-        const snapshot = await loadPublicSnapshot();
-        return snapshot ? querySiteOwnerFromSnapshot(snapshot) : null;
-      } catch {
-        return null;
-      }
-    }
-  },
-  ['site-owner'],
-  { revalidate: 300, tags: [SITE_OWNER_CACHE_TAG] }
+export const getSiteOwner = cachePublicQueryWithSnapshot(
+  'site-owner',
+  [PUBLIC_CACHE_TAGS.siteOwner],
+  querySiteOwner,
+  (snapshot) => (snapshot ? querySiteOwnerFromSnapshot(snapshot) : null),
 );
-
-export async function getSiteOwner(): Promise<SiteOwnerProfile | null> {
-  return getCachedSiteOwner();
-}
 
 export async function getSiteOwnerDirect(): Promise<SiteOwnerProfile | null> {
   return querySiteOwner();
-}
-
-export function revalidateSiteOwner(): void {
-  revalidateTag(SITE_OWNER_CACHE_TAG, { expire: 0 });
 }

@@ -1,10 +1,8 @@
 {
   "HomePage": {
-    "badge": "Blog & Portfolio",
     "title": "Tunahan İPEK",
     "description": "Personal blog and portfolio sharing software, travel, and experiences.",
     "ctaBlog": "Explore blog",
-    "ctaAbout": "About me",
     "ctaProjects": "Projects",
     "recentPosts": "Recent posts",
     "statPosts": "Posts",
@@ -15,13 +13,21 @@
     "ctaSectionTitle": "Let's work together",
     "ctaSectionDescription": "Have a project in mind or just want to say hi? Get in touch.",
     "ctaContact": "Get in touch",
-    "contactTitle": "Contact details",
-    "contactDescription": "Information you update in settings appears here.",
     "contactPersonalEmail": "Personal email",
     "contactCorporateEmail": "Business email",
     "contactPhone": "Phone",
     "contactAddress": "Address",
-    "contactWebsite": "Website"
+    "contactWebsite": "Website",
+    "heroLead": "I build full stack products and run the infrastructure behind them. This is where I write down what I learn about Next.js, NestJS, Kubernetes and security.",
+    "portraitAlt": "Tunahan İPEK working at a laptop",
+    "latestPost": "Latest post",
+    "topicsTitle": "Topics",
+    "topicsDescription": "Start with whatever you are curious about.",
+    "careerTitle": "Career",
+    "careerLink": "Full history",
+    "techTitle": "Technologies I use",
+    "techLink": "Full list",
+    "topicPosts": "{count, plural, one {# post} other {# posts}}"
   },
   "Service": {
     "Unavailable": {
@@ -1909,9 +1915,6 @@
         }
       }
     }
-  },
-  "Loader": {
-    "ariaLabel": "Loading page"
   },
   "A11y": {
     "skipToContent": "Skip to main content",

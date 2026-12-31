@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/navigation';
 import { usePathname } from 'next/navigation';
 import { Ghost } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -39,7 +39,7 @@ export default function NotFound() {
         <RotatingTerminalText
           lines={jokes}
           variant="inline"
-          icon={Ghost}
+          icon={<Ghost />}
           intervalMs={6500}
           className="pt-2"
         />

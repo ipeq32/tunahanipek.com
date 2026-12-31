@@ -1,84 +1,57 @@
-import type { Prisma } from '@prisma/client';
 import { defaultLocale, getSiteUrl } from '@/config';
-import { prisma } from '@/lib/prisma';
+import { getPublishedBlogs } from '@/lib/data/blogs';
+import { withPublicDataFallback } from '@/lib/data/with-public-data-fallback';
 import { getActiveLanguages } from '@/lib/languages';
+import { queryPublishedBlogsFromSnapshot } from '@/lib/public-snapshot/query';
+import type { IGetBlog } from '@/types/blog';
 
-export const dynamic = 'force-dynamic';
+/** Önbellekten sunulur; yazılar değişince etiketiyle birlikte yenilenir. */
+export const dynamic = 'force-static';
 
-const feedBlogInclude = {
-  author: { select: { name: true } },
-  translations: {
-    where: { published: true },
-    include: { language: { select: { code: true } } },
-  },
-} as const satisfies Prisma.BlogInclude;
-
-type FeedBlogRow = Prisma.BlogGetPayload<{
-  include: typeof feedBlogInclude;
-}>;
+const FEED_SIZE = 20;
 
 function blogLink(id: string, locale: string): string {
   return `${getSiteUrl()}/${locale}/blog/${id}`;
 }
 
-function pickTranslation(blog: FeedBlogRow, locale: string) {
-  return (
-    blog.translations.find((t) => t.language.code === locale) ??
-    blog.translations.find((t) => t.language.code === defaultLocale) ??
-    blog.translations[0]
-  );
-}
-
-function buildRssItem(blog: FeedBlogRow, locale: string): string | null {
-  const translation = pickTranslation(blog, locale);
-  if (!translation) {
-    return null;
-  }
-
+function buildRssItem(blog: IGetBlog, locale: string): string {
   const canonical = blogLink(blog.id, locale);
-  const description = translation.summary.replace(/<[^>]*>/g, '');
-  const alternates = blog.translations
+  const description = blog.summary.replace(/<[^>]*>/g, '');
+  const alternates = blog.availableLocales
     .map(
-      (item) =>
-        `<xhtml:link rel="alternate" hreflang="${item.language.code}" href="${blogLink(blog.id, item.language.code)}" />`,
+      (code) =>
+        `<xhtml:link rel="alternate" hreflang="${code}" href="${blogLink(blog.id, code)}" />`,
     )
     .join('');
 
   return `
     <item>
-      <title><![CDATA[${translation.title}]]></title>
+      <title><![CDATA[${blog.title}]]></title>
       <link>${canonical}</link>
       <guid isPermaLink="true">${canonical}</guid>
       ${alternates}
       <pubDate>${blog.createdAt.toUTCString()}</pubDate>
       <description><![CDATA[${description}]]></description>
-      <author>${blog.author?.name ?? 'Anonim'}</author>
+      <author><![CDATA[${blog.author.name}]]></author>
     </item>`;
 }
 
 export async function GET() {
   const languages = await getActiveLanguages();
   const locale = languages.find((l) => l.isDefault)?.code ?? defaultLocale;
-
-  const blogs: FeedBlogRow[] = await prisma.blog.findMany({
-    where: {
-      deletedAt: null,
-      translations: {
-        some: {
-          published: true,
-          language: { code: locale, isActive: true },
-        },
-      },
+  const {
+    value: { data: blogs },
+  } = await withPublicDataFallback(
+    'feed',
+    () => getPublishedBlogs(1, FEED_SIZE, { locale }),
+    { data: [], total: 0, page: 1, limit: FEED_SIZE },
+    {
+      fromSnapshot: (snapshot) =>
+        queryPublishedBlogsFromSnapshot(snapshot, 1, FEED_SIZE, { locale }),
     },
-    orderBy: { createdAt: 'desc' },
-    take: 20,
-    include: feedBlogInclude,
-  });
+  );
 
-  const items = blogs
-    .map((blog) => buildRssItem(blog, locale))
-    .filter((item): item is string => item !== null)
-    .join('');
+  const items = blogs.map((blog) => buildRssItem(blog, locale)).join('');
 
   const siteUrl = getSiteUrl();
 
@@ -95,9 +68,6 @@ export async function GET() {
 </rss>`;
 
   return new Response(xml, {
-    headers: {
-      'Content-Type': 'application/rss+xml; charset=utf-8',
-      'Cache-Control': 's-maxage=3600, stale-while-revalidate',
-    },
+    headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' },
   });
 }

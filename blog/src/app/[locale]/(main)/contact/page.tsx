@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from '@/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
+import { resolvePageLocale } from '@/i18n/page-locale';
 import { buildPageMetadata } from '@/lib/page-metadata';
 import { ContactForm } from './_components/ContactForm';
 import { ContactInfoPanel } from './_components/ContactInfoPanel';
@@ -44,8 +45,13 @@ function socialHandle(url: string): string {
   }
 }
 
-export default async function ContactPage() {
-  const t = await getTranslations('Pages.Contact');
+export default async function ContactPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const locale = await resolvePageLocale(params);
+  const t = await getTranslations({ locale, namespace: 'Pages.Contact' });
   const siteOwner = await getSiteOwner();
   const mapLocation = await getContactMapLocation(siteOwner);
   const publicEmail = siteOwner?.publicEmail ?? 'hello@tunahanipek.com';

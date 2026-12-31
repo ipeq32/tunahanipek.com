@@ -22,8 +22,13 @@ export function getSiteUrl(): string {
   if (process.env.NEXT_PUBLIC_SITE_URL) {
     return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
   }
-  if (process.env.VERCEL_URL) {
-    const url = process.env.VERCEL_URL;
+  // VERCEL_URL her dağıtımda değişen geçici adrestir. Canlıda onu kullanmak
+  // canonical, sitemap ve şifre sıfırlama bağlantılarını o adrese kilitler.
+  const url =
+    process.env.VERCEL_ENV === 'production'
+      ? (process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL)
+      : process.env.VERCEL_URL;
+  if (url) {
     return url.startsWith('http') ? url.replace(/\/$/, '') : `https://${url}`;
   }
   return `http://localhost:${port}`;

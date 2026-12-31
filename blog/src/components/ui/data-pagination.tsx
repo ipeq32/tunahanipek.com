@@ -96,7 +96,10 @@ export function DataPagination({
               }
             }}
           >
-            <SelectTrigger className="h-9 w-[88px] bg-background/80">
+            <SelectTrigger
+              aria-label={t('pageSize')}
+              className="h-9 w-[88px] bg-background/80"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

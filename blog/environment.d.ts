@@ -33,6 +33,14 @@ declare global {
       AUTH_GITHUB_SECRET?: string;
       AUTH_LINKEDIN_ID?: string;
       AUTH_LINKEDIN_SECRET?: string;
+      VERCEL_ENV?: string;
+      VERCEL_DEPLOYMENT_ID?: string;
+      VERCEL_PROJECT_PRODUCTION_URL?: string;
+      PRIMARY_SUPER_ADMIN_EMAIL?: string;
+      PRIMARY_SUPER_ADMIN_ID?: string;
+      BACKUP_ENCRYPTION_KEY?: string;
+      UPLOADTHING_PRIVATE_FILES?: string;
+      SEED_ADMIN_PASSWORD?: string;
     }
   }
 }

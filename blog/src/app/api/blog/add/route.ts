@@ -5,7 +5,7 @@ import { logger } from '@/lib/logger';
 import { syncBlogTaxonomy } from '@/lib/blog-taxonomy';
 import { upsertBlogTranslations } from '@/lib/blog-translations';
 import { blogDetailInclude, mapBlogToResponse } from '@/lib/blog-mapper';
-import { revalidateBlogDetail } from '@/lib/revalidate-public';
+import { revalidateBlog } from '@/lib/revalidate-public';
 import { createBlogSchema } from '@/lib/validations/blog';
 import { apiError, apiMessage } from '@/lib/api-i18n';
 import { autoFillMissingTranslations } from '@/lib/ai/auto-fill-missing';
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
       include: blogDetailInclude,
     });
 
-    revalidateBlogDetail(res.id);
+    revalidateBlog(res.id);
 
     after(async () => {
       await autoFillMissingTranslations({

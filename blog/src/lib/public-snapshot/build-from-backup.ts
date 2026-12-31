@@ -250,7 +250,7 @@ export function buildPublicSnapshotFromBackupTables(
     (tables.User ?? []).find(
       (user) =>
         !isDeleted(user.deletedAt) &&
-        user.email.toLowerCase() === PRIMARY_SUPER_ADMIN_EMAIL.toLowerCase(),
+        user.email === PRIMARY_SUPER_ADMIN_EMAIL,
     ) ?? null;
 
   const resumeTable = tables.SiteResume ?? [];
