@@ -1,0 +1,16 @@
+{
+  "name": "tuna-hn",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans": "^6.0.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^6.0.1",
+    "astro": "^7.5.7"
+  }
+}
