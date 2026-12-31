@@ -21,3 +21,21 @@ export function unsplashLoader({ src, width, quality }: ImageLoaderProps) {
   url.searchParams.set('q', String(quality ?? 75));
   return url.toString();
 }
+
+export type ImageAttempt = { src: string; delivery: ImageDelivery };
+
+/**
+ * Sırayla denenecek adresler. Kota doluysa küçültülmüş hâl gelmez; başka
+ * görsele geçmeden önce aynı görselin aslı denenir.
+ */
+export function listImageAttempts(sources: string[]): ImageAttempt[] {
+  return sources.flatMap((src): ImageAttempt[] => {
+    const delivery = getImageDelivery(src);
+    return delivery === 'optimized'
+      ? [
+          { src, delivery },
+          { src, delivery: 'static' },
+        ]
+      : [{ src, delivery }];
+  });
+}

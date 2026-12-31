@@ -1,10 +1,7 @@
 'use client';
 
-import {
-  BLOG_IMAGE_FALLBACK,
-  resolveBlogImageCandidates,
-} from '@/lib/blog-image';
-import { getImageDelivery, unsplashLoader } from '@/lib/image-source';
+import { resolveBlogImageCandidates } from '@/lib/blog-image';
+import { listImageAttempts, unsplashLoader } from '@/lib/image-source';
 import Image, { type ImageProps } from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -25,23 +22,17 @@ export default function BlogImage({
   fill,
   ...props
 }: BlogImageProps) {
-  const candidates = useMemo(
-    () => resolveBlogImageCandidates(src, fallbackSrc),
-    [src, fallbackSrc],
+  const attempts = useMemo(
+    () => listImageAttempts(resolveBlogImageCandidates(src, fallbackSrc)),
+    [src, fallbackSrc]
   );
-  const [candidateIndex, setCandidateIndex] = useState(0);
-  const [useOriginal, setUseOriginal] = useState(false);
+  const [attemptIndex, setAttemptIndex] = useState(0);
 
   useEffect(() => {
-    setCandidateIndex(0);
-    setUseOriginal(false);
-  }, [candidates]);
+    setAttemptIndex(0);
+  }, [attempts]);
 
-  const currentSrc =
-    candidates[Math.min(candidateIndex, candidates.length - 1)] ??
-    BLOG_IMAGE_FALLBACK;
-
-  const delivery = getImageDelivery(currentSrc);
+  const current = attempts[Math.min(attemptIndex, attempts.length - 1)];
 
   const resolvedSizes = sizes ?? (fill ? DEFAULT_FILL_SIZES : undefined);
 
@@ -50,20 +41,12 @@ export default function BlogImage({
       {...props}
       fill={fill}
       sizes={resolvedSizes}
-      src={currentSrc}
+      src={current.src}
       alt={alt}
-      loader={delivery === 'unsplash' ? unsplashLoader : undefined}
-      unoptimized={delivery === 'static' || useOriginal}
+      loader={current.delivery === 'unsplash' ? unsplashLoader : undefined}
+      unoptimized={current.delivery === 'static'}
       onError={() => {
-        // Kota doluysa küçültülmüş hâli gelmez; başka görsele geçmeden aslını dene.
-        if (delivery === 'optimized' && !useOriginal) {
-          setUseOriginal(true);
-          return;
-        }
-        setUseOriginal(false);
-        setCandidateIndex((index) =>
-          index < candidates.length - 1 ? index + 1 : index,
-        );
+        setAttemptIndex((index) => Math.min(index + 1, attempts.length - 1));
       }}
     />
   );
