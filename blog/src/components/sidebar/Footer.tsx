@@ -164,6 +164,7 @@ const Footer = async ({ locale }: { locale: Locale }) => {
                   alt={`Instagram ${index + 1}`}
                   width={80}
                   height={80}
+                  unoptimized
                   className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-110"
                 />
                 <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">

@@ -79,12 +79,12 @@ export async function HomeHero({ locale, latestPost, stats }: HomeHeroProps) {
 
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-border/60 bg-slate-950 shadow-sm sm:aspect-[16/10] lg:aspect-auto lg:min-h-[30rem]">
         <Image
-          src="/tunahanipek-studio.jpg"
+          src="/tunahanipek-studio.webp"
+          unoptimized
           alt={t('portraitAlt')}
           fill
           priority
           fetchPriority="high"
-          sizes="(max-width: 1024px) 100vw, (max-width: 1280px) 40vw, 510px"
           className="object-cover object-[50%_18%]"
         />
         {latestPost ? (

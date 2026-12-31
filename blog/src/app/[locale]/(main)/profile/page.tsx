@@ -1,4 +1,5 @@
 import { auth } from '@/auth';
+import BlogImage from '@/components/blog/BlogImage';
 import { ContentCard } from '@/components/layout/content-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -6,7 +7,6 @@ import { Link, redirect } from '@/navigation';
 import { cn } from '@/lib/utils';
 import { formatPhoneDisplay } from '@/lib/contact/display';
 import { getTranslations } from 'next-intl/server';
-import Image from 'next/image';
 import {
   CalendarDays,
   Globe,
@@ -126,7 +126,7 @@ export default async function ProfilePage({
 
         <div className="relative grid gap-8 p-6 md:p-8 lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-10 lg:p-10">
           <div className="flex justify-center lg:justify-start">
-            <Image
+            <BlogImage
               src={user.image || FALLBACK_AVATAR}
               alt={user.name ?? ''}
               width={144}
