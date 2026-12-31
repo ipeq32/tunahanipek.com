@@ -14,7 +14,7 @@ export const eras: Record<Year, { key: Text; screen: Text; title: Text; note: Te
     title: { tr: 'Önce hasta dosyaları', en: 'Patient files came first' },
     note: {
       tr: "Yazılımdan önce sağlık vardı: 2013'ten 2017'ye kadar meslek lisesinde tıbbi sekreterlik okudum.",
-      en: 'Health care came before software: from 2013 to 2017 I studied medical secretariat at a vocational high school.',
+      en: 'Health care came before software: from 2013 to 2017 I studied medical administration at a vocational high school.',
     },
     alarm: {
       tr: "Elektrot takılı değil. GitHub hesabım Nisan 2020'de açıldı.",
@@ -81,7 +81,7 @@ export const lanes: { id: string; name: Text; spans: { from: number; to: number;
     name: { tr: 'Eğitim', en: 'Education' },
     spans: [
       { from: 2013.7, to: 2017.5, label: { tr: 'Tıbbi sekreterlik', en: 'Medical admin' } },
-      { from: 2019.7, to: 2023.5, label: { tr: 'Biyomedikal cihaz', en: 'Biomedical' } },
+      { from: 2019.7, to: 2023.5, label: { tr: 'Biyomedikal', en: 'Biomedical' } },
     ],
   },
   {
