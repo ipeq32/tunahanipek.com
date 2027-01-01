@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui, type Locale } from '../data/content';
+import { CODES, statuses, statusUi, type Code } from '../data/status';
+import { statusPath } from '../lib/ecg';
+
+type Props = { locale: Locale; code: Code };
+const { locale, code } = Astro.props;
+const t = ui[locale];
+const s = statusUi[locale];
+const status = statuses[code];
+// 451'de dosyanın bazı yerleri karartılır: soldan uzaklık ve genişlik, yüzde.
+const redacted = code === '451' ? [[7, 13], [27, 22], [56, 9], [72, 20]] : [];
+---
+<Base locale={locale} title={`${code}: ${status.title[locale]}`} description={status.text[locale]} year={status.screen}>
+  <main class="fault">
+    <div class="screen">
+      <header>
+        <div>
+          <a class="name" href={t.base}>{t.title}</a>
+          <p>{t.role}</p>
+        </div>
+        <a class="lang" href={`${t.otherHref}${code}`} lang={locale === 'tr' ? 'en' : 'tr'}>{t.other}</a>
+      </header>
+
+      <div class="pulse">
+        <div class="trace">
+          <p><strong>{s.pulse}</strong> {code}, {status.name[locale]}</p>
+          <div class="wave" aria-hidden="true">
+            <svg class="wide" viewBox="0 0 1060 240" preserveAspectRatio="none"><path d={statusPath(code, 1060, 240, 14)} /></svg>
+            <svg class="narrow" viewBox="0 0 360 170" preserveAspectRatio="none"><path d={statusPath(code, 360, 170, 6)} /></svg>
+            {redacted.map(([left, width]) => <i class="redacted" style={`left:${left}%;width:${width}%`}></i>)}
+            <i class="sweep"></i>
+          </div>
+        </div>
+        <div class="reading">
+          <b>{code}</b>
+          <span>{status.name[locale]}</span>
+          <p class="status">{status.hint[locale]}</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <div>
+          <h1>{status.title[locale]}</h1>
+          <p>{status.text[locale]}</p>
+        </div>
+        <a class="back" href={t.base}>{s.back}</a>
+      </div>
+    </div>
+  </main>
+
+  <nav class="keys" aria-label={s.keys}>
+    <strong><a href={t.base}>tuna.hn</a></strong>
+    <div>
+      {CODES.map((item) => <a href={`${t.base}${item}`} aria-current={item === code ? 'page' : undefined}>{item}<span>{statuses[item].key[locale]}</span></a>)}
+    </div>
+  </nav>
+</Base>

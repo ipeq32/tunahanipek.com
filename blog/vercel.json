@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "fluid": false,
+  "ignoreCommand": "p=$VERCEL_GIT_PREVIOUS_SHA; [ -n \"$p\" ] && [ \"$p\" != \"$(git rev-parse HEAD)\" ] && git diff --quiet \"$p\" HEAD -- . || exit 1",
   "env": {
     "AWS_LAMBDA_JS_RUNTIME": "nodejs22.x"
   },

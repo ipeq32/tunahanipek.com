@@ -1,0 +1,36 @@
+---
+import '@fontsource-variable/sofia-sans/wght.css';
+import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
+import '../styles/monitor.css';
+import type { Locale } from '../data/content';
+
+type Props = { locale: Locale; title: string; description: string; year: number; style?: string; indexed?: boolean };
+const { locale, title, description, year, style, indexed = false } = Astro.props;
+const address = (path: string) => new URL(path, Astro.site).href;
+const home = address(locale === 'tr' ? '/' : '/en/');
+---
+<!doctype html>
+<html lang={locale} data-year={year} style={style}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {indexed ? (
+      <>
+        <link rel="canonical" href={home} />
+        <link rel="alternate" hreflang="tr" href={address('/')} />
+        <link rel="alternate" hreflang="en" href={address('/en/')} />
+        <link rel="alternate" hreflang="x-default" href={address('/')} />
+        <meta property="og:type" content="profile" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={home} />
+      </>
+    ) : <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
