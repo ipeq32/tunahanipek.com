@@ -21,8 +21,8 @@ export const eras: Record<Year, { key: Text; screen: Text; title: Text; note: Te
       en: 'Health care came before software: from 2013 to 2017 I studied medical administration at a vocational high school.',
     },
     alarm: {
-      tr: "Elektrot takılı değil. GitHub hesabım Nisan 2020'de açıldı.",
-      en: 'Lead off. My GitHub account opened in April 2020.',
+      tr: "Elektrot takılı değil: kod yazmaya 2018'de başladım.",
+      en: 'Lead off: I started writing code in 2018.',
     },
   },
   2019: {
@@ -30,12 +30,12 @@ export const eras: Record<Year, { key: Text; screen: Text; title: Text; note: Te
     screen: { tr: 'Ölçü aleti ekranı', en: 'Test meter' },
     title: { tr: 'Tıbbi cihazlar ve ilk serbest işler', en: 'Medical devices and first freelance jobs' },
     note: {
-      tr: "Isparta'da biyomedikal cihaz teknolojisi okumaya başladım. Aynı yıl serbest yazılım işlerine girdim: C# ve Python ile masaüstü otomasyonu, React ve Next.js ile web siteleri.",
-      en: 'I started studying biomedical device technology in Isparta. The same year I took on freelance software work: desktop automation in C# and Python, websites in React and Next.js.',
+      tr: "Isparta'da biyomedikal cihaz teknolojisi okumaya başladım. Kod yazmaya 2018'de başlamıştım; bu yıl serbest yazılım işleri de almaya başladım: C# ve Python ile masaüstü otomasyonu, React ve Next.js ile web siteleri.",
+      en: 'I started studying biomedical device technology in Isparta. I had been writing code since 2018, and this year I also took on freelance software work: desktop automation in C# and Python, websites in React and Next.js.',
     },
     alarm: {
-      tr: 'Elektrot takılı değil. İlk sinyal 2020 yılından: bütün yıl tek katkı.',
-      en: 'Lead off. The first signal is from 2020: one contribution all year.',
+      tr: "Nabız var, elektrot takılı değil: 2018'den beri kod yazıyordum ama GitHub kullanmıyordum.",
+      en: 'There is a pulse, the lead is off: I had been writing code since 2018, just not on GitHub.',
     },
   },
   2022: {
@@ -98,6 +98,12 @@ export const lanes: { id: string; name: Text; spans: { from: number; to: number;
       { from: 2025.27, to: 2025.95 },
       { from: 2026, to: now, label: { tr: 'Bağımsız', en: 'Solo' } },
     ],
+  },
+  {
+    // GitHub sayıları 2020'de başlar; kod yazmak ondan önce başladı ve hiç kesilmedi.
+    id: 'craft',
+    name: { tr: 'Kod', en: 'Code' },
+    spans: [{ from: 2018, to: now, label: { tr: "2018'den beri kod yazıyorum", en: 'Writing code since 2018' } }],
   },
 ];
 
@@ -165,9 +171,9 @@ export const ui = {
     noSignal: 'sinyal yok',
     scale: 'Her atım bir hafta. Yükseklikler karekök ölçekli, bütün yıllar aynı ölçekte.',
     scaleSmall: 'Her atım dört hafta. Yükseklikler karekök ölçekli, bütün yıllar aynı ölçekte.',
-    honest: "Bu çizgi yalnızca GitHub'ı gösterir. Şirketlerin özel depolarında ve kendi başka depolarımda da işler yaptım, hepsi GitHub'a atılmadı.",
+    honest: "Nabız ve sayılar yalnızca GitHub'ı gösterir. GitHub'dan önce de kod yazıyordum; GitHub'ı kullanırken de işlerimin bir bölümü şirketlerin özel depolarında ve kendi başka depolarımdaydı.",
     trend: 'Yıllara göre',
-    codeLane: 'Kod',
+    codeLane: 'GitHub',
     postLane: 'Yazı',
     projects: 'Bağlı cihazlar',
     projectsNote: 'Seçtiğim altı proje. Her biri blogda ayrıntılı anlatılıyor.',
@@ -189,9 +195,9 @@ export const ui = {
     noSignal: 'no signal',
     scale: 'One beat is one week. Heights use a square-root scale, the same for every year.',
     scaleSmall: 'One beat is four weeks. Heights use a square-root scale, the same for every year.',
-    honest: 'This line shows GitHub only. I also worked in private company repositories and in other repositories of my own; not everything went to GitHub.',
+    honest: 'The pulse and the numbers show GitHub only. I was writing code before GitHub, and while using it part of my work stayed in private company repositories and in other repositories of my own.',
     trend: 'Year by year',
-    codeLane: 'Code',
+    codeLane: 'GitHub',
     postLane: 'Posts',
     projects: 'Connected devices',
     projectsNote: 'Six projects I picked. Each one is described in detail on the blog.',

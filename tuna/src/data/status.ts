@@ -46,8 +46,8 @@ export const statuses: Record<Code, { screen: Year; key: Text; name: Text; title
     name: { tr: 'gizlilik nedeniyle kapalı', en: 'withheld for privacy' },
     title: { tr: 'Hasta dosyası gizlidir', en: 'Patient files are confidential' },
     text: {
-      tr: "İşlerimin bir bölümü burada görünmez. Şirketlerin özel depolarında ve kendi başka depolarımda duruyorlar; hepsi GitHub'a atılmadı. Adlarını da içeriklerini de paylaşmıyorum.",
-      en: 'Part of my work does not show here. It sits in private company repositories and in other repositories of my own; not everything went to GitHub. I share neither names nor contents.',
+      tr: "2018'den beri kod yazıyorum ama hepsi burada görünmez. Bir bölümü GitHub'ı kullanmaya başlamadan öncesinden, bir bölümü şirketlerin özel depolarında ve kendi başka depolarımda. Özel olanların adlarını da içeriklerini de paylaşmıyorum.",
+      en: 'I have been writing code since 2018, but not all of it shows here. Some of it predates my time on GitHub, some sits in private company repositories and in other repositories of my own. I share neither names nor contents of the private ones.',
     },
     hint: { tr: 'Anlatabildiklerim Bağlı cihazlar bölümünde.', en: 'What I can talk about is under Connected devices.' },
   },

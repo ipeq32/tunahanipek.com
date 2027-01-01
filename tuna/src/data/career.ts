@@ -42,12 +42,17 @@ export const log: { at: string; era: Year; text: Text }[] = [
   {
     at: '2020-04',
     era: 2019,
-    text: { tr: "GitHub'a ilk katkım, yılın tek katkısı.", en: 'My first GitHub contribution, the only one that year.' },
+    text: { tr: "GitHub'ı ilk kez kullandım. Kod yazmaya devam ediyordum ama çoğu GitHub'da değildi.", en: 'Used GitHub for the first time. I kept writing code, most of it outside GitHub.' },
   },
   {
     at: '2019',
     era: 2019,
     text: { tr: 'Biyomedikal cihaz teknolojisi okumaya ve serbest yazılım işlerine başladım.', en: 'Started biomedical device technology and freelance software work.' },
+  },
+  {
+    at: '2018',
+    era: 2019,
+    text: { tr: "Kod yazmaya başladım. O zamanlar GitHub kullanmıyordum.", en: 'Started writing code. I was not using GitHub back then.' },
   },
   {
     at: '2017',

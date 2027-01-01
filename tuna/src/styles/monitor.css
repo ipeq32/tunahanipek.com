@@ -110,8 +110,9 @@ dd.off { color: var(--dim); }
 .lane h3 { font-size: 16px; font-weight: 500; line-height: 1; padding-bottom: 6px; color: var(--dim); }
 .line { position: relative; height: 42px; border-bottom: 1px solid var(--grid); }
 .line i { position: absolute; bottom: 0; font-style: normal; }
-.edu i, .job i { bottom: 5px; height: 29px; border-radius: 5px; background: color-mix(in oklab, var(--ink) 17%, var(--scr)); box-shadow: 0 0 0 1px var(--scr); }
-.edu i span, .job i span { display: block; padding-left: 9px; font: 500 18px/29px var(--num); letter-spacing: .01em; white-space: nowrap; overflow: hidden; }
+:is(.edu, .job, .craft) i { bottom: 5px; height: 29px; border-radius: 5px; background: color-mix(in oklab, var(--ink) 17%, var(--scr)); box-shadow: 0 0 0 1px var(--scr); }
+:is(.edu, .job, .craft) i span { display: block; padding-left: 9px; font: 500 18px/29px var(--num); letter-spacing: .01em; white-space: nowrap; overflow: hidden; }
+.craft i { background: var(--ink); color: var(--scr); }
 .code .line { height: 112px; }
 .code i { height: 82px; display: flex; align-items: end; padding-inline: 3px; }
 .code u { flex: 1; background: color-mix(in oklab, var(--ink) 46%, var(--scr)); min-height: 2px; border-radius: 3px 3px 0 0; }
@@ -288,7 +289,7 @@ footer a:hover { text-decoration: underline; text-decoration-thickness: 1px; tex
   .axis .key { font-size: 18px; white-space: nowrap; overflow: visible; }
   .lane { grid-template-columns: minmax(0, 1fr); padding-top: 16px; }
   .lane h3 { padding-bottom: 0; }
-  .edu i span, .job i span { font-size: 16px; padding-left: 6px; }
+  :is(.edu, .job, .craft) i span { font-size: 16px; padding-left: 6px; }
   .code .line { height: 104px; }
   .code i { padding-inline: 1px; }
   .code i span { font-size: 16px; left: 1px; }
@@ -306,8 +307,8 @@ footer a:hover { text-decoration: underline; text-decoration-thickness: 1px; tex
   .keys div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .keys div > * { width: auto; }
 }
-@media (max-width: 375px) { .edu i span, .job i span { font-size: 14px; padding-left: 4px; } }
-@media (max-width: 335px) { .edu i span, .job i span { font-size: 13px; } .keys div span { font-size: 13px; } }
+@media (max-width: 375px) { :is(.edu, .job, .craft) i span { font-size: 14px; padding-left: 4px; } }
+@media (max-width: 335px) { :is(.edu, .job, .craft) i span { font-size: 13px; } .keys div span { font-size: 13px; } }
 /*
  * Yıl geçişi: yeni ekran, tarama çizgisi gibi eskisinin üstünü silerek gelir.
  * İleri yıllara soldan, geri yıllara sağdan. Kasa ve tuşlar yerinde durur.
