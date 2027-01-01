@@ -39,7 +39,7 @@ const views = YEARS.map((year) => {
   };
 });
 ---
-<Base locale={locale} title={t.title} description={t.description} year={current} style={`--at:${current - TREND.from};--cols:${span}`}>
+<Base indexed locale={locale} title={t.title} description={t.description} year={current} style={`--at:${current - TREND.from};--cols:${span}`}>
   <main>
     <div class="screen">
       <header>

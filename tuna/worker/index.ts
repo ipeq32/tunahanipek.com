@@ -30,6 +30,13 @@ export default {
     }
 
     const url = new URL(request.url);
+    const terminal = TERMINALS.test(request.headers.get('user-agent') ?? '');
+    // `curl tuna.hn` şifresiz bağlanır ve yönlendirmeyi izlemez; yalnızca tarayıcı https'e gönderilir.
+    if (url.protocol === 'http:' && !terminal) {
+      url.protocol = 'https:';
+      return new Response(null, { status: 301, headers: { ...SECURITY, location: url.href, vary: 'User-Agent' } });
+    }
+
     const [, english, rest] = /^(\/en(?=\/|$))?\/?(.*?)\/?$/.exec(url.pathname) ?? [];
     const locale = english ? 'en' : 'tr';
     const home = english ? '/en/' : '/';
@@ -38,7 +45,7 @@ export default {
     const code = isYear || rest === '' ? null : known ? rest : '404';
     const status = code ? Number(code) : 200;
 
-    if (TERMINALS.test(request.headers.get('user-agent') ?? '')) {
+    if (terminal) {
       const name = code ? `${locale}-${code}` : rest ? `${locale}-${rest}` : locale;
       const text = await env.ASSETS.fetch(new URL(`/metin/${name}.txt`, url));
       return reply(text, status, { 'content-type': 'text/plain; charset=utf-8' });
