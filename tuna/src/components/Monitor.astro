@@ -94,7 +94,7 @@ const views = YEARS.map((year) => {
             <div class={`lane ${lane.id}`}>
               <h3>{lane.name[locale]}</h3>
               <div class="line">
-                {lane.spans.map((part) => <i class:list={{ short: part.to - part.from < 1.2 }} style={`left:${left(part.from)};width:${width(part.to - part.from)}`}><span>{part.label?.[locale]}</span></i>)}
+                {lane.spans.map((part) => <i class:list={{ short: part.to - part.from < 1.2, employed: part.employed }} style={`left:${left(part.from)};width:${width(part.to - part.from)}`}><span>{part.label?.[locale]}</span></i>)}
               </div>
             </div>
           ))}

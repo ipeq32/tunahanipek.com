@@ -112,6 +112,9 @@ dd.off { color: var(--dim); }
 .line i { position: absolute; bottom: 0; font-style: normal; }
 :is(.edu, .job, .craft) i { bottom: 5px; height: 29px; border-radius: 5px; background: color-mix(in oklab, var(--ink) 17%, var(--scr)); box-shadow: 0 0 0 1px var(--scr); }
 :is(.edu, .job, .craft) i span { display: block; padding-left: 9px; font: 500 18px/29px var(--num); letter-spacing: .01em; white-space: nowrap; overflow: hidden; }
+/* Son eğitim çubuğu telefonda adından kısa; sağı boş olduğu için yazı dışarı taşabilir. */
+.edu i:last-child span { overflow: visible; }
+.job i.employed { background: none; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 42%, var(--scr)); }
 .craft i { background: var(--ink); color: var(--scr); }
 .code .line { height: 112px; }
 .code i { height: 82px; display: flex; align-items: end; padding-inline: 3px; }

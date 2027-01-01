@@ -28,10 +28,10 @@ export const eras: Record<Year, { key: Text; screen: Text; title: Text; note: Te
   2019: {
     key: { tr: 'cihaz', en: 'devices' },
     screen: { tr: 'Ölçü aleti ekranı', en: 'Test meter' },
-    title: { tr: 'Tıbbi cihazlar ve ilk serbest işler', en: 'Medical devices and first freelance jobs' },
+    title: { tr: 'Tıbbi cihazlar ve ilk bağımsız işler', en: 'Medical devices and first independent jobs' },
     note: {
-      tr: "Isparta'da biyomedikal cihaz teknolojisi okumaya başladım. Kod yazmaya 2018'de başlamıştım; bu yıl serbest yazılım işleri de almaya başladım: C# ve Python ile masaüstü otomasyonu, React ve Next.js ile web siteleri.",
-      en: 'I started studying biomedical device technology in Isparta. I had been writing code since 2018, and this year I also took on freelance software work: desktop automation in C# and Python, websites in React and Next.js.',
+      tr: "Isparta'da iki yıllık biyomedikal cihaz teknolojisi bölümüne başladım. Kod yazmaya 2018'de başlamıştım; bu yıl bağımsız yazılım işleri de almaya başladım: C# ve Python ile masaüstü otomasyonu, React ve Next.js ile web siteleri.",
+      en: 'I started a two-year degree in biomedical device technology in Isparta. I had been writing code since 2018, and this year I also took on independent software work: desktop automation in C# and Python, websites in React and Next.js.',
     },
     alarm: {
       tr: "Nabız var, elektrot takılı değil: 2018'den beri kod yazıyordum ama GitHub kullanmıyordum.",
@@ -54,10 +54,10 @@ export const eras: Record<Year, { key: Text; screen: Text; title: Text; note: Te
   2024: {
     key: { tr: 'serbest', en: 'solo' },
     screen: { tr: 'Gece vardiyası', en: 'Night shift' },
-    title: { tr: 'Bağımsız çalışmaya geçiş', en: 'Going independent' },
+    title: { tr: 'Yeniden bağımsız, ardından ekip lideri', en: 'Independent again, then team lead' },
     note: {
-      tr: "Temmuz 2024'te serbest çalışmaya döndüm: ödeme sistemleri, .NET Core ve NestJS ile API'ler, Next.js ile siteler. Nisan 2025'te frontend, backend, mobil ve yapay zekâ takımlarının teknik liderliğini üstlendim.",
-      en: 'In July 2024 I went back to freelancing: payment systems, APIs in .NET Core and NestJS, sites in Next.js. In April 2025 I became technical lead of the frontend, backend, mobile and AI teams at a company.',
+      tr: "Bir yerde çalışmadığım her dönemde olduğu gibi, Temmuz 2024'te de bağımsız geliştirmeye döndüm: ödeme sistemleri, .NET Core ve NestJS ile API'ler, Next.js ile siteler. Nisan 2025'te frontend, backend, mobil ve yapay zekâ takımlarının teknik liderliğini üstlendim.",
+      en: 'As in every stretch without a job, I went back to independent development in July 2024: payment systems, APIs in .NET Core and NestJS, sites in Next.js. In April 2025 I became technical lead of the frontend, backend, mobile and AI teams at a company.',
     },
     alarm: {
       tr: 'Sinyal güçleniyor: 559 katkı, 2023 yılının yaklaşık on katı.',
@@ -69,8 +69,8 @@ export const eras: Record<Year, { key: Text; screen: Text; title: Text; note: Te
     screen: { tr: 'Hasta başı monitörü', en: 'Bedside monitor' },
     title: { tr: 'Kendi ürünlerim, kendi sunucularım', en: 'My own products, my own servers' },
     note: {
-      tr: "Bağımsız çalışıyorum. Flutter, Next.js ve NestJS ile anlık çalışan kurye ve QR menü sistemleri yazdım. Kubernetes, GitLab, Harbor ve MinIO'yu kendi fiziksel sunucularımda kurup yönetiyorum.",
-      en: 'I work independently. I built real-time courier and QR menu systems with Flutter, Next.js and NestJS. I set up and run Kubernetes, GitLab, Harbor and MinIO on my own physical servers.',
+      tr: "Yeniden bağımsızım; bir yerde çalışmadığım dönemlerde kendi başıma geliştirmeyi hiç bırakmadım. Flutter, Next.js ve NestJS ile anlık çalışan kurye ve QR menü sistemleri yazdım. Kubernetes, GitLab, Harbor ve MinIO'yu kendi fiziksel sunucularımda kurup yönetiyorum.",
+      en: 'Independent again; whenever I was not employed somewhere, I kept building on my own. I built real-time courier and QR menu systems with Flutter, Next.js and NestJS. I set up and run Kubernetes, GitLab, Harbor and MinIO on my own physical servers.',
     },
     alarm: {
       tr: 'Nabız yüksek: katkı sayısı 2025 yılının yaklaşık on altı katı.',
@@ -79,23 +79,26 @@ export const eras: Record<Year, { key: Text; screen: Text; title: Text; note: Te
   },
 };
 
-export const lanes: { id: string; name: Text; spans: { from: number; to: number; label?: Text }[] }[] = [
+export const lanes: { id: string; name: Text; spans: { from: number; to: number; label?: Text; employed?: boolean }[] }[] = [
   {
     id: 'edu',
     name: { tr: 'Eğitim', en: 'Education' },
     spans: [
       { from: 2013.7, to: 2017.5, label: { tr: 'Tıbbi sekreterlik', en: 'Medical admin' } },
-      { from: 2019.7, to: 2023.5, label: { tr: 'Biyomedikal', en: 'Biomedical' } },
+      { from: 2019.7, to: 2021.5, label: { tr: 'Biyomedikal', en: 'Biomedical' } },
     ],
   },
   {
     id: 'job',
     name: { tr: 'İş', en: 'Work' },
     spans: [
-      { from: 2019, to: 2022.8, label: { tr: 'Serbest yazılım', en: 'Freelance' } },
-      { from: 2022.87, to: 2024.5, label: { tr: 'Ekip', en: 'Team' } },
-      { from: 2024.55, to: 2025.2 },
-      { from: 2025.27, to: 2025.95 },
+      // Bir yerde çalışmadığı her dönem bağımsız geliştirmeyle dolu; `employed` şirket işleridir.
+      { from: 2019, to: 2022.83, label: { tr: 'Bağımsız', en: 'Independent' } },
+      { from: 2022.83, to: 2024.5, label: { tr: 'Ekip', en: 'Team' }, employed: true },
+      { from: 2024.5, to: 2024.6 },
+      { from: 2024.6, to: 2024.7, employed: true },
+      { from: 2024.7, to: 2025.25 },
+      { from: 2025.25, to: 2026, label: { tr: 'Ekip', en: 'Team' }, employed: true },
       { from: 2026, to: now, label: { tr: 'Bağımsız', en: 'Solo' } },
     ],
   },

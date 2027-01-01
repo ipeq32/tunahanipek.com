@@ -7,7 +7,7 @@ export const log: { at: string; era: Year; text: Text }[] = [
   {
     at: '2026-01',
     era: 2026,
-    text: { tr: 'Bağımsız çalışmaya geçtim: anlık kurye ve QR menü sistemi, kendi sunucularım.', en: 'Went fully independent: a real-time courier and QR menu system, my own servers.' },
+    text: { tr: 'Yeniden bağımsızım: anlık kurye ve QR menü sistemi, kendi sunucularım.', en: 'Independent again: a real-time courier and QR menu system, my own servers.' },
   },
   {
     at: '2025-04',
@@ -17,7 +17,7 @@ export const log: { at: string; era: Year; text: Text }[] = [
   {
     at: '2024-09',
     era: 2024,
-    text: { tr: ".NET Core ve NestJS ile kurumsal API'ler, iyzico ile ödeme akışları.", en: 'Enterprise APIs in .NET Core and NestJS, payment flows with iyzico.' },
+    text: { tr: "Bağımsız işlerde .NET Core ve NestJS ile kurumsal API'ler, iyzico ile ödeme akışları.", en: 'Independent work: enterprise APIs in .NET Core and NestJS, payment flows with iyzico.' },
   },
   {
     at: '2024-08',
@@ -27,7 +27,7 @@ export const log: { at: string; era: Year; text: Text }[] = [
   {
     at: '2024-07',
     era: 2024,
-    text: { tr: 'Serbest çalışmaya döndüm: eski Node.js ve PHP projelerine ödeme sistemleri.', en: 'Back to freelancing: payment systems for older Node.js and PHP projects.' },
+    text: { tr: 'Bağımsız geliştirmeye döndüm: eski Node.js ve PHP projelerine ödeme sistemleri.', en: 'Back to independent development: payment systems for older Node.js and PHP projects.' },
   },
   {
     at: '2023-04',
@@ -47,7 +47,7 @@ export const log: { at: string; era: Year; text: Text }[] = [
   {
     at: '2019',
     era: 2019,
-    text: { tr: 'Biyomedikal cihaz teknolojisi okumaya ve serbest yazılım işlerine başladım.', en: 'Started biomedical device technology and freelance software work.' },
+    text: { tr: 'İki yıllık biyomedikal cihaz teknolojisi bölümüne ve bağımsız yazılım işlerine başladım.', en: 'Started a two-year biomedical device technology degree and independent software work.' },
   },
   {
     at: '2018',
