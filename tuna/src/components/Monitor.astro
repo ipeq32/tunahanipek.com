@@ -2,10 +2,11 @@
 import '@fontsource-variable/sofia-sans/wght.css';
 import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
 import '../styles/monitor.css';
-import github from '../data/github.json';
 import posts from '../data/posts.json';
 import { TREND, YEARS, eras, lanes, links, projects, ui, type Locale } from '../data/content';
-import { ecgPath, getSignal } from '../lib/ecg';
+import { ecgPath } from '../lib/ecg';
+import { getSignal, signals } from '../lib/signal';
+import Panels from './Panels.astro';
 
 type Props = { locale: Locale };
 const { locale } = Astro.props;
@@ -17,18 +18,17 @@ const span = TREND.to - TREND.from;
 const left = (value: number) => `${(((value - TREND.from) / span) * 100).toFixed(2)}%`;
 const width = (value: number) => `${((value / span) * 100).toFixed(2)}%`;
 
-const totals = Object.entries(github).map(([year, signal]) => ({ year: Number(year), total: signal.total }));
-const topTotal = Math.max(...totals.map(({ total }) => total));
+const topTotal = Math.max(...signals.map(({ total }) => total));
 const barHeight = (total: number) => Math.max(2, Math.sqrt(total / topTotal) * 100).toFixed(1);
-const postTimes = posts.map((day) => {
-  const date = new Date(`${day}T00:00:00Z`);
+const postTimes = posts.map((post) => {
+  const date = new Date(`${post.date}T00:00:00Z`);
   const year = date.getUTCFullYear();
   return year + (date.getTime() - Date.UTC(year, 0, 1)) / (365.25 * 864e5);
 });
 
 const views = YEARS.map((year) => {
   const signal = getSignal(year);
-  const written = posts.filter((day) => day.startsWith(String(year))).length;
+  const written = posts.filter(({ date }) => date.startsWith(String(year))).length;
   return {
     year,
     era: eras[year],
@@ -42,7 +42,7 @@ const views = YEARS.map((year) => {
 });
 ---
 <!doctype html>
-<html lang={locale} data-year={current} style={`--at:${current - TREND.from}`}>
+<html lang={locale} data-year={current} style={`--at:${current - TREND.from};--cols:${span}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -113,7 +113,7 @@ const views = YEARS.map((year) => {
             <div class="lane code">
               <h3>{t.codeLane}</h3>
               <div class="line">
-                {totals.map(({ year, total }) => <i class:list={{ on: year === current }} data-bar={year} style={`left:${left(year)};width:${width(1)};--h:${barHeight(total)}%`}><u style="height:var(--h)"></u><span>{number.format(total)}</span></i>)}
+                {signals.map(({ year, total }) => <i class:list={{ on: year === current }} data-on={year} style={`left:${left(year)};width:${width(1)};--h:${barHeight(total)}%`}><u style="height:var(--h)"></u><span>{number.format(total)}</span></i>)}
               </div>
             </div>
             <div class="lane post">
@@ -123,6 +123,8 @@ const views = YEARS.map((year) => {
           </div>
           <p class="honest">{t.honest}</p>
         </section>
+
+        <Panels locale={locale} current={current} />
       </div>
 
       <section class="devices">
@@ -154,14 +156,14 @@ const views = YEARS.map((year) => {
         const root = document.documentElement;
         const keys = [...document.querySelectorAll('[data-key]')];
         const views = [...document.querySelectorAll('[data-view]')];
-        const bars = [...document.querySelectorAll('[data-bar]')];
+        const marks = [...document.querySelectorAll('[data-on]')];
         const years = keys.map((key) => key.dataset.key);
 
         const show = (year) => {
           root.dataset.year = year;
           root.style.setProperty('--at', year - 2013);
           for (const key of keys) key.setAttribute('aria-pressed', String(key.dataset.key === year));
-          for (const bar of bars) bar.classList.toggle('on', bar.dataset.bar === year);
+          for (const mark of marks) mark.classList.toggle('on', mark.dataset.on.split(' ').includes(year));
           for (const view of views) view.hidden = view.dataset.view !== year;
         };
         const go = (year) => {

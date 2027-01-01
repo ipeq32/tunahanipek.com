@@ -1,0 +1,140 @@
+---
+import { execSync } from 'node:child_process';
+import languages from '../data/languages.json';
+import posts from '../data/posts.json';
+import updated from '../data/updated.json';
+import { log, repos, tools } from '../data/career';
+import { YEARS, panels, type Locale } from '../data/content';
+import { dayPaths, gridParts, LEVELS } from '../lib/days';
+import { getSignal } from '../lib/signal';
+
+type Props = { locale: Locale; current: number };
+const { locale, current } = Astro.props;
+const t = panels[locale];
+const number = new Intl.NumberFormat(locale);
+const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
+const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options });
+const dayMonth = format({ day: 'numeric', month: 'long' });
+const monthYear = format({ month: 'short', year: 'numeric' });
+const fullDate = format({ day: 'numeric', month: 'long', year: 'numeric' });
+
+// 5 Ocak 2026 pazartesidir.
+const weekdays = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2026, 0, 5 + i)));
+const shortDays = weekdays.map((day) => format({ weekday: 'short' }).format(day));
+const longDays = weekdays.map((day) => format({ weekday: 'long' }).format(day));
+const months = Array.from({ length: 12 }, (_, i) => format({ month: 'short' }).format(new Date(Date.UTC(2026, i, 1))));
+
+const years = YEARS.map((year) => {
+  const signal = getSignal(year);
+  const top = signal ? Math.max(...signal.weekdays) : 0;
+  return {
+    year,
+    paths: dayPaths(year, signal),
+    ...gridParts(year),
+    rows: signal && longDays.map((name, i) => ({ name, short: shortDays[i], count: signal.weekdays[i], size: (signal.weekdays[i] / top) * 100, best: signal.weekdays[i] === top })),
+    summary: signal ? t.daysSummary(dayMonth.format(signal.best.date), number.format(signal.best.count), longDays[signal.weekdays.indexOf(top)]) : t.noDays,
+  };
+});
+
+const logDate = (at: string) => (at.length === 4 ? at : monthYear.format(new Date(`${at}-01T00:00:00Z`)));
+
+const bytes = Object.entries(languages.bytes);
+const allBytes = bytes.reduce((total, [, size]) => total + size, 0);
+const shown = bytes.slice(0, 5);
+const rest = allBytes - shown.reduce((total, [, size]) => total + size, 0);
+const shares = [...shown, [t.other, rest] as [string, number]].map(([name, size]) => ({ name, share: size / allBytes }));
+
+function readCommit() {
+  if (process.env.CF_PAGES_COMMIT_SHA) return process.env.CF_PAGES_COMMIT_SHA.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return null;
+  }
+}
+const commit = readCommit();
+---
+<div class="panels">
+  <section class="panel days">
+    {years.map(({ year, paths, whole, halves, rows, summary }) => (
+      <div data-view={year} hidden={year !== current}>
+        <h2>{t.days(year)}</h2>
+        <p>{summary}</p>
+        <div class:list={['daybox', { empty: !rows }]}>
+          <ul class="daynames" aria-hidden="true">{shortDays.map((name) => <li>{name}</li>)}</ul>
+          <div class="grid" aria-hidden="true">
+            {[whole, ...halves].map(({ viewBox, ticks }, i) => (
+              <div class={i ? 'part' : 'full'}>
+                <svg viewBox={viewBox}>
+                  {i ? <use href={`#days-${year}`} /> : <g id={`days-${year}`}>{paths.map((path, level) => path && <path class={`l${level}`} d={path} />)}</g>}
+                </svg>
+                <p class="months">{ticks.map(({ month, left }) => <span style={`left:${left}%`}>{months[month]}</span>)}</p>
+              </div>
+            ))}
+          </div>
+          {rows && (
+            <ul class="weekdays" aria-label={t.weekdays}>
+              {rows.map((row) => (
+                <li class:list={{ on: row.best }}><span>{row.name}</span><i>{row.count > 0 && <u style={`width:${row.size.toFixed(1)}%`}></u>}</i><b>{number.format(row.count)}</b></li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {rows && <p class="legend" aria-hidden="true">{t.perDay}{LEVELS.map((from, i) => <span><i class={`l${i + 1}`}></i>{from}+</span>)}</p>}
+      </div>
+    ))}
+  </section>
+
+  <section class="panel wide-panel">
+    <h2>{t.log}</h2>
+    <p>{t.logNote}</p>
+    <ol class="log">
+      {log.map(({ at, era, text }) => <li class:list={{ on: era === current }} data-on={era}><time datetime={at}>{logDate(at)}</time><span>{text[locale]}</span></li>)}
+    </ol>
+  </section>
+
+  <section class="panel narrow-panel">
+    <h2>{t.tools}</h2>
+    <p>{t.toolsNote}</p>
+    <dl class="tools">
+      {tools.map(({ name, items }) => (
+        <div>
+          <dt>{name[locale]}</dt>
+          <dd><ul>{items.map(([tool, ...eras]) => <li class:list={{ on: eras.some((era) => era === current) }} data-on={eras.join(' ')}>{tool}</li>)}</ul></dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="panel third">
+    <h2>{t.languages}</h2>
+    <p>{t.languagesNote(languages.repos)}</p>
+    <ul class="shares">
+      {shares.map(({ name, share }) => <li><span>{name}</span><b>{percent.format(share)}</b><i><u style={`width:${(share * 100).toFixed(1)}%`}></u></i></li>)}
+    </ul>
+  </section>
+
+  <section class="panel third">
+    <h2>{t.repos}</h2>
+    <p>{t.reposNote}</p>
+    <ul class="links">
+      {repos.map((repo) => <li><a href={`https://github.com/ipeq32/${repo.slug}`}><b>{repo.name}</b><span>{repo.text[locale]}</span></a></li>)}
+    </ul>
+  </section>
+
+  <section class="panel third">
+    <h2>{t.posts}</h2>
+    <p>{t.postsNote(posts.length)}</p>
+    <ul class="links">
+      {posts.slice(0, 4).map((post) => (
+        <li><a href={`https://blog.tunahanipek.com/tr/blog/${post.id}`}><b class="post" lang="tr">{post.title}</b><span>{fullDate.format(new Date(`${post.date}T00:00:00Z`))}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <p class="unit">
+    <span>{t.measured} <b>{fullDate.format(new Date(`${updated.date}T00:00:00Z`))}</b></span>
+    {commit && <span>{t.version} <b>{commit}</b></span>}
+    <span>{t.privacy}</span>
+  </p>
+</div>

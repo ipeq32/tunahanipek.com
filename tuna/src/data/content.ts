@@ -1,11 +1,15 @@
+import updated from './updated.json';
+
 export type Locale = 'tr' | 'en';
 type Text = Record<Locale, string>;
 
 export const YEARS = [2013, 2019, 2022, 2024, 2026] as const;
 export type Year = (typeof YEARS)[number];
 
-/** Zaman çizelgesi: 2013'ün başından 2026'nın sonuna. */
-export const TREND = { from: 2013, to: 2027 };
+/** Zaman çizelgesi 2013'ün başından verinin geldiği yılın sonuna uzanır. */
+const [updatedYear, updatedMonth] = updated.date.split('-').map(Number);
+export const TREND = { from: 2013, to: updatedYear + 1 };
+const now = updatedYear + updatedMonth / 12;
 
 export const eras: Record<Year, { key: Text; screen: Text; title: Text; note: Text; alarm: Text }> = {
   2013: {
@@ -61,7 +65,7 @@ export const eras: Record<Year, { key: Text; screen: Text; title: Text; note: Te
     },
   },
   2026: {
-    key: { tr: 'şimdi', en: 'now' },
+    key: { tr: 'ürünler', en: 'products' },
     screen: { tr: 'Hasta başı monitörü', en: 'Bedside monitor' },
     title: { tr: 'Kendi ürünlerim, kendi sunucularım', en: 'My own products, my own servers' },
     note: {
@@ -92,7 +96,7 @@ export const lanes: { id: string; name: Text; spans: { from: number; to: number;
       { from: 2022.87, to: 2024.5, label: { tr: 'Ekip', en: 'Team' } },
       { from: 2024.55, to: 2025.2 },
       { from: 2025.27, to: 2025.95 },
-      { from: 2026, to: 2027, label: { tr: 'Bağımsız', en: 'Solo' } },
+      { from: 2026, to: now, label: { tr: 'Bağımsız', en: 'Solo' } },
     ],
   },
 ];
@@ -162,7 +166,7 @@ export const ui = {
     scale: 'Her atım bir hafta. Yükseklikler karekök ölçekli, bütün yıllar aynı ölçekte.',
     scaleSmall: 'Her atım dört hafta. Yükseklikler karekök ölçekli, bütün yıllar aynı ölçekte.',
     honest: "Bu çizgi yalnızca GitHub'ı gösterir. Şirketlerin özel depolarında ve kendi başka depolarımda da işler yaptım, hepsi GitHub'a atılmadı.",
-    trend: '2013 – 2026',
+    trend: 'Yıllara göre',
     codeLane: 'Kod',
     postLane: 'Yazı',
     projects: 'Bağlı cihazlar',
@@ -184,7 +188,7 @@ export const ui = {
     scale: 'One beat is one week. Heights use a square-root scale, the same for every year.',
     scaleSmall: 'One beat is four weeks. Heights use a square-root scale, the same for every year.',
     honest: 'This line shows GitHub only. I also worked in private company repositories and in other repositories of my own; not everything went to GitHub.',
-    trend: '2013 – 2026',
+    trend: 'Year by year',
     codeLane: 'Code',
     postLane: 'Posts',
     projects: 'Connected devices',
@@ -194,3 +198,48 @@ export const ui = {
     otherHref: '/',
   },
 } satisfies Record<Locale, Record<string, string>>;
+
+export const panels = {
+  tr: {
+    days: (year: number) => `Gün gün ${year}`,
+    daysSummary: (date: string, count: string, weekday: string) => `En yoğun gün ${date}, ${count} katkı. Haftanın en hareketli günü ${weekday.toLocaleLowerCase('tr')}.`,
+    noDays: 'Bu yıldan GitHub kaydı yok.',
+    weekdays: 'Haftanın günlerine göre katkı',
+    perDay: 'Günlük katkı',
+    log: 'Nöbet defteri',
+    logNote: 'Seçtiğin yılın dönemi öne çıkar.',
+    tools: 'Kullandıklarım',
+    toolsNote: 'Seçtiğin dönemde elimde olanlar dolu görünür.',
+    languages: 'Diller',
+    languagesNote: (count: number) => `Herkese açık ${count} depomdaki kodun boyutuna göre.`,
+    other: 'Diğer',
+    repos: 'Açık depolar',
+    reposNote: "Kodunu GitHub'da okuyabileceklerin.",
+    posts: 'Son yazılar',
+    postsNote: (count: number) => `Blogdaki ${count} yazının en yenileri.`,
+    measured: 'Son ölçüm',
+    version: 'Sürüm',
+    privacy: 'Çerez ve izleyici yok',
+  },
+  en: {
+    days: (year: number) => `${year}, day by day`,
+    daysSummary: (date: string, count: string, weekday: string) => `Busiest day: ${date}, ${count} contributions. Busiest weekday: ${weekday}.`,
+    noDays: 'No GitHub record from this year.',
+    weekdays: 'Contributions by weekday',
+    perDay: 'Contributions a day',
+    log: 'Shift log',
+    logNote: 'The period of the year you pick stands out.',
+    tools: 'Tools',
+    toolsNote: 'Filled ones were in use in the period you picked.',
+    languages: 'Languages',
+    languagesNote: (count: number) => `By code size in my ${count} public repositories.`,
+    other: 'Other',
+    repos: 'Open repositories',
+    reposNote: 'You can read the code on GitHub.',
+    posts: 'Latest posts',
+    postsNote: (count: number) => `The newest of ${count} posts, written in Turkish.`,
+    measured: 'Last reading',
+    version: 'Version',
+    privacy: 'No cookies, no trackers',
+  },
+};

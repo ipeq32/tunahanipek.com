@@ -1,15 +1,7 @@
-import github from '../data/github.json';
-
-type YearSignal = { total: number; weeks: number[] };
-
-const signals: Record<string, YearSignal> = github;
+import { getSignal, signals } from './signal';
 
 /** Bütün yıllar aynı ölçekte çizilir; zayıf yıl zayıf görünür. */
-const loudestWeek = Math.max(...Object.values(signals).flatMap((year) => year.weeks));
-
-export function getSignal(year: number): YearSignal | null {
-  return signals[year] ?? null;
-}
+const loudestWeek = Math.max(...signals.flatMap(({ weeks }) => weeks));
 
 function groupWeeks(weeks: number[], size: number): number[] {
   const groups: number[] = [];
