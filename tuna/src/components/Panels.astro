@@ -45,7 +45,7 @@ const rest = allBytes - shown.reduce((total, [, size]) => total + size, 0);
 const shares = [...shown, [t.other, rest] as [string, number]].map(([name, size]) => ({ name, share: size / allBytes }));
 
 function readCommit() {
-  if (process.env.CF_PAGES_COMMIT_SHA) return process.env.CF_PAGES_COMMIT_SHA.slice(0, 7);
+  if (process.env.WORKERS_CI_COMMIT_SHA) return process.env.WORKERS_CI_COMMIT_SHA.slice(0, 7);
   try {
     return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   } catch {

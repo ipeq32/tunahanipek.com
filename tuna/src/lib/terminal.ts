@@ -63,7 +63,7 @@ function chart(signal: Signal | null, height = 5): string[] {
   return Array.from({ length: height }, (_, row) => {
     const floor = (height - 1 - row) * 8;
     return levels.map((level) => (level === 0 && floor === 0 ? '_' : BLOCKS[Math.min(8, Math.max(0, level - floor))])).join('').trimEnd();
-  });
+  }).filter(Boolean);
 }
 
 const frame = (lines: string[]) => `\n${lines.map((line) => (line ? `  ${line}` : '')).join('\n')}\n`;
@@ -84,7 +84,7 @@ export function monitorText(locale: Locale, year: Year): string {
     `${bold(`${t.pulse} ${year}`)}   ${signal ? `${accent(number.format(signal.total))} ${ui[locale].unit}` : accent(ui[locale].noSignal)}`,
     ...chart(signal),
     dim(t.weeks),
-    `${accent('●')} ${era.alarm[locale]}`,
+    ...wrap(era.alarm[locale], WIDTH - 2).map((line, i) => `${i ? ' ' : accent('●')} ${line}`),
     '',
     bold(era.title[locale]),
     ...wrap(era.note[locale]),
@@ -107,7 +107,7 @@ export function monitorText(locale: Locale, year: Year): string {
     '',
     ...rows(links.map((link) => [link.name[locale], link.text]), 15),
     '',
-    `${dim(`${t.other}:`)} ${YEARS.filter((each) => each !== year).map((each) => `${address}/${each}`).join(', ')}`,
+    ...wrap(`${t.other}: ${YEARS.filter((each) => each !== year).map((each) => `${address}/${each}`).join(', ')}`).map((line) => line.replace(`${t.other}:`, dim(`${t.other}:`))),
     `${dim(`${t.language}:`)} curl ${locale === 'tr' ? 'tuna.hn/en' : 'tuna.hn'}`,
     `${dim(`${t.monitor}:`)} https://${address}`,
   ]);
