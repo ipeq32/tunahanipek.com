@@ -11,6 +11,9 @@ const CODES = ['404', '418', '429', '451', '500'];
 
 /** `_headers` dosyası Worker'ın verdiği yanıtlara uygulanmaz; aynı kurallar burada da eklenir. */
 const SECURITY = {
+  // Dışarıdan hiçbir kod yüklenmez: sayfadaki "izleyici yok" sözü burada tutulur.
+  'content-security-policy':
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'DENY',
   'referrer-policy': 'strict-origin-when-cross-origin',
