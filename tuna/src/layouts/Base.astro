@@ -1,0 +1,23 @@
+---
+import '@fontsource-variable/sofia-sans/wght.css';
+import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
+import '../styles/monitor.css';
+import type { Locale } from '../data/content';
+
+type Props = { locale: Locale; title: string; description: string; year: number; style?: string };
+const { locale, title, description, year, style } = Astro.props;
+---
+<!doctype html>
+<html lang={locale} data-year={year} style={style}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

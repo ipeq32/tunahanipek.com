@@ -1,0 +1,7 @@
+---
+import Status from '../../components/Status.astro';
+import { CODES } from '../../data/status';
+
+export const getStaticPaths = () => CODES.map((code) => ({ params: { code } }));
+---
+<Status locale="en" code={Astro.params.code} />

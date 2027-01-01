@@ -1,7 +1,5 @@
 ---
-import '@fontsource-variable/sofia-sans/wght.css';
-import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
-import '../styles/monitor.css';
+import Base from '../layouts/Base.astro';
 import posts from '../data/posts.json';
 import { TREND, YEARS, eras, lanes, links, projects, ui, type Locale } from '../data/content';
 import { ecgPath } from '../lib/ecg';
@@ -41,159 +39,149 @@ const views = YEARS.map((year) => {
   };
 });
 ---
-<!doctype html>
-<html lang={locale} data-year={current} style={`--at:${current - TREND.from};--cols:${span}`}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t.title}</title>
-    <meta name="description" content={t.description} />
-    <meta name="robots" content="noindex" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  </head>
-  <body>
-    <main>
-      <div class="screen">
-        <header>
-          <div>
-            <h1>Tunahan İPEK</h1>
-            <p>{t.role}</p>
-          </div>
-          <a class="lang" href={t.otherHref} lang={locale === 'tr' ? 'en' : 'tr'}>{t.other}</a>
-          <time id="clock" aria-hidden="true"></time>
-        </header>
+<Base locale={locale} title={t.title} description={t.description} year={current} style={`--at:${current - TREND.from};--cols:${span}`}>
+  <main>
+    <div class="screen">
+      <header>
+        <div>
+          <h1>Tunahan İPEK</h1>
+          <p>{t.role}</p>
+        </div>
+        <a class="lang" href={t.otherHref} lang={locale === 'tr' ? 'en' : 'tr'}>{t.other}</a>
+        <time id="clock" aria-hidden="true"></time>
+      </header>
 
-        {views.map(({ year, era, total, vitals }) => (
-          <section class="view" data-view={year} hidden={year !== current} aria-label={String(year)}>
-            <div class="pulse">
-              <div class="trace">
-                <p><strong>{t.code}</strong> {year}, {era.screen[locale]}</p>
-                <div class="wave" role="img" aria-label={total ? `${total} ${t.unit}, ${year}` : `${t.noSignal}, ${year}`}>
-                  <svg class="wide" viewBox="0 0 1060 240" preserveAspectRatio="none" aria-hidden="true"><path d={ecgPath(year, 1060, 240)} /></svg>
-                  <svg class="narrow" viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true"><path d={ecgPath(year, 360, 170, 4)} /></svg>
-                  <i class="sweep"></i>
-                </div>
-                {total && <p><span class="wide">{t.scale}</span><span class="narrow">{t.scaleSmall}</span></p>}
+      {views.map(({ year, era, total, vitals }) => (
+        <section class="view" data-view={year} hidden={year !== current} aria-label={String(year)}>
+          <div class="pulse">
+            <div class="trace">
+              <p><strong>{t.code}</strong> {year}, {era.screen[locale]}</p>
+              <div class="wave" role="img" aria-label={total ? `${total} ${t.unit}, ${year}` : `${t.noSignal}, ${year}`}>
+                <svg class="wide" viewBox="0 0 1060 240" preserveAspectRatio="none" aria-hidden="true"><path d={ecgPath(year, 1060, 240)} /></svg>
+                <svg class="narrow" viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true"><path d={ecgPath(year, 360, 170, 4)} /></svg>
+                <i class="sweep"></i>
               </div>
-              <div class="reading">
-                <b class:list={{ off: !total }}>{total ?? '- - -'}</b>
-                <span>{total ? t.unit : t.noSignal}</span>
-                <p class="status">{era.alarm[locale]}</p>
-              </div>
+              {total && <p><span class="wide">{t.scale}</span><span class="narrow">{t.scaleSmall}</span></p>}
             </div>
-
-            <div class="note">
-              <div>
-                <h2>{era.title[locale]}</h2>
-                <p>{era.note[locale]}</p>
-              </div>
-              <dl>
-                {vitals.map(({ name, value }) => (
-                  <div><dt>{name}</dt><dd class:list={{ off: !value }}>{value ?? '- -'}</dd></div>
-                ))}
-              </dl>
-            </div>
-          </section>
-        ))}
-
-        <section class="trend" aria-label={t.trend}>
-          <div class="chart">
-            <i class="cursor" aria-hidden="true"></i>
-            <div class="axis" aria-hidden="true">
-              {Array.from({ length: span }, (_, i) => <span class:list={{ key: (YEARS as readonly number[]).includes(TREND.from + i) }}>{TREND.from + i}</span>)}
-            </div>
-            {lanes.map((lane) => (
-              <div class={`lane ${lane.id}`}>
-                <h3>{lane.name[locale]}</h3>
-                <div class="line">
-                  {lane.spans.map((part) => <i class:list={{ short: part.to - part.from < 1.2 }} style={`left:${left(part.from)};width:${width(part.to - part.from)}`}><span>{part.label?.[locale]}</span></i>)}
-                </div>
-              </div>
-            ))}
-            <div class="lane code">
-              <h3>{t.codeLane}</h3>
-              <div class="line">
-                {signals.map(({ year, total }) => <i class:list={{ on: year === current }} data-on={year} style={`left:${left(year)};width:${width(1)};--h:${barHeight(total)}%`}><u style="height:var(--h)"></u><span>{number.format(total)}</span></i>)}
-              </div>
-            </div>
-            <div class="lane post">
-              <h3>{t.postLane}</h3>
-              <div class="line">{postTimes.map((time) => <i style={`left:${left(time)}`}></i>)}</div>
+            <div class="reading">
+              <b class:list={{ off: !total }}>{total ?? '- - -'}</b>
+              <span>{total ? t.unit : t.noSignal}</span>
+              <p class="status">{era.alarm[locale]}</p>
             </div>
           </div>
-          <p class="honest">{t.honest}</p>
+
+          <div class="note">
+            <div>
+              <h2>{era.title[locale]}</h2>
+              <p>{era.note[locale]}</p>
+            </div>
+            <dl>
+              {vitals.map(({ name, value }) => (
+                <div><dt>{name}</dt><dd class:list={{ off: !value }}>{value ?? '- -'}</dd></div>
+              ))}
+            </dl>
+          </div>
         </section>
+      ))}
 
-        <Panels locale={locale} current={current} />
-      </div>
-
-      <section class="devices">
-        <h2>{t.projects}</h2>
-        <p>{t.projectsNote}</p>
-        <ul>
-          {projects.map((item) => (
-            <li><a href={item.url[locale]}><i aria-hidden="true"></i><div><b>{item.name}</b><span>{item.text[locale]}</span><small>{item.stack}</small></div></a></li>
+      <section class="trend" aria-label={t.trend}>
+        <div class="chart">
+          <i class="cursor" aria-hidden="true"></i>
+          <div class="axis" aria-hidden="true">
+            {Array.from({ length: span }, (_, i) => <span class:list={{ key: (YEARS as readonly number[]).includes(TREND.from + i) }}>{TREND.from + i}</span>)}
+          </div>
+          {lanes.map((lane) => (
+            <div class={`lane ${lane.id}`}>
+              <h3>{lane.name[locale]}</h3>
+              <div class="line">
+                {lane.spans.map((part) => <i class:list={{ short: part.to - part.from < 1.2 }} style={`left:${left(part.from)};width:${width(part.to - part.from)}`}><span>{part.label?.[locale]}</span></i>)}
+              </div>
+            </div>
           ))}
-        </ul>
+          <div class="lane code">
+            <h3>{t.codeLane}</h3>
+            <div class="line">
+              {signals.map(({ year, total }) => <i class:list={{ on: year === current }} data-on={year} style={`left:${left(year)};width:${width(1)};--h:${barHeight(total)}%`}><u style="height:var(--h)"></u><span>{number.format(total)}</span></i>)}
+            </div>
+          </div>
+          <div class="lane post">
+            <h3>{t.postLane}</h3>
+            <div class="line">{postTimes.map((time) => <i style={`left:${left(time)}`}></i>)}</div>
+          </div>
+        </div>
+        <p class="honest">{t.honest} <a href={`${t.base}451`}>{t.why}</a></p>
       </section>
-    </main>
 
-    <footer>
-      {links.map((link) => <a href={link.url}><span>{link.name[locale]}</span>{link.text}</a>)}
-    </footer>
+      <Panels locale={locale} current={current} />
+    </div>
 
-    <nav class="keys" aria-label={t.keys}>
-      <strong>tuna.hn</strong>
-      <div>
-        {views.map(({ year, era }) => (
-          <button type="button" data-key={year} aria-pressed={year === current ? 'true' : 'false'}>{year}<span>{era.key[locale]}</span></button>
+    <section class="devices">
+      <h2>{t.projects}</h2>
+      <p>{t.projectsNote}</p>
+      <ul>
+        {projects.map((item) => (
+          <li><a href={item.url[locale]}><i aria-hidden="true"></i><div><b>{item.name}</b><span>{item.text[locale]}</span><small>{item.stack}</small></div></a></li>
         ))}
-      </div>
-    </nav>
+      </ul>
+    </section>
+  </main>
 
-    <script is:inline>
-      {
-        const root = document.documentElement;
-        const keys = [...document.querySelectorAll('[data-key]')];
-        const views = [...document.querySelectorAll('[data-view]')];
-        const marks = [...document.querySelectorAll('[data-on]')];
-        const years = keys.map((key) => key.dataset.key);
+  <footer>
+    {links.map((link) => <a href={link.url}><span>{link.name[locale]}</span>{link.text}</a>)}
+  </footer>
 
-        const show = (year) => {
-          root.dataset.year = year;
-          root.style.setProperty('--at', year - 2013);
-          for (const key of keys) key.setAttribute('aria-pressed', String(key.dataset.key === year));
-          for (const mark of marks) mark.classList.toggle('on', mark.dataset.on.split(' ').includes(year));
-          for (const view of views) view.hidden = view.dataset.view !== year;
-        };
-        const go = (year) => {
-          if (year === root.dataset.year) return;
-          const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (document.startViewTransition && !calm) document.startViewTransition(() => show(year));
-          else show(year);
-          history.replaceState(null, '', `#y${year}`);
-        };
-        const fromHash = () => {
-          const year = location.hash.slice(2);
-          if (years.includes(year)) show(year);
-        };
+  <nav class="keys" aria-label={t.keys}>
+    <strong>tuna.hn</strong>
+    <div>
+      {views.map(({ year, era }) => (
+        <button type="button" data-key={year} aria-pressed={year === current ? 'true' : 'false'}>{year}<span>{era.key[locale]}</span></button>
+      ))}
+    </div>
+  </nav>
 
-        for (const key of keys) key.addEventListener('click', () => go(key.dataset.key));
-        addEventListener('keydown', (event) => {
-          if (event.altKey || event.ctrlKey || event.metaKey) return;
-          const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-          const next = step && years[years.indexOf(root.dataset.year) + step];
-          if (next) go(next);
-        });
-        addEventListener('hashchange', fromHash);
-        fromHash();
+  <script is:inline>
+    {
+      const root = document.documentElement;
+      const keys = [...document.querySelectorAll('[data-key]')];
+      const views = [...document.querySelectorAll('[data-view]')];
+      const marks = [...document.querySelectorAll('[data-on]')];
+      const years = keys.map((key) => key.dataset.key);
 
-        const clock = document.getElementById('clock');
-        const format = new Intl.DateTimeFormat(root.lang, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Istanbul' });
-        const tick = () => { clock.textContent = format.format(new Date()); };
-        tick();
-        setInterval(tick, 15000);
-      }
-    </script>
-  </body>
-</html>
+      const show = (year) => {
+        root.dataset.year = year;
+        root.style.setProperty('--at', year - 2013);
+        for (const key of keys) key.setAttribute('aria-pressed', String(key.dataset.key === year));
+        for (const mark of marks) mark.classList.toggle('on', mark.dataset.on.split(' ').includes(year));
+        for (const view of views) view.hidden = view.dataset.view !== year;
+      };
+      const go = (year) => {
+        if (year === root.dataset.year) return;
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        root.classList.toggle('rewind', year < root.dataset.year);
+        if (document.startViewTransition && !calm) document.startViewTransition(() => show(year));
+        else show(year);
+        history.replaceState(null, '', `#y${year}`);
+      };
+      const fromHash = () => {
+        const year = location.hash.slice(2);
+        if (years.includes(year)) show(year);
+      };
+
+      for (const key of keys) key.addEventListener('click', () => go(key.dataset.key));
+      addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        const next = step && years[years.indexOf(root.dataset.year) + step];
+        if (next) go(next);
+      });
+      addEventListener('hashchange', fromHash);
+      fromHash();
+
+      const clock = document.getElementById('clock');
+      const format = new Intl.DateTimeFormat(root.lang, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Istanbul' });
+      const tick = () => { clock.textContent = format.format(new Date()); };
+      tick();
+      setInterval(tick, 15000);
+    }
+  </script>
+</Base>

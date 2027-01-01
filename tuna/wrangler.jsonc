@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tuna-hn",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    // Worker yalnızca bu adreslerde ve karşılığı olmayan adreslerde çalışır.
+    "run_worker_first": ["/", "/en", "/en/", "/404*", "/418*", "/429*", "/451*", "/500*", "/en/4*", "/en/500*"]
+  }
+}

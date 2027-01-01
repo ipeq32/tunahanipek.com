@@ -174,6 +174,8 @@ export const ui = {
     keys: 'Yıl seç',
     other: 'English',
     otherHref: '/en/',
+    base: '/',
+    why: 'Neden görünmüyorlar?',
   },
   en: {
     title: 'Tunahan İPEK',
@@ -196,6 +198,8 @@ export const ui = {
     keys: 'Choose a year',
     other: 'Türkçe',
     otherHref: '/',
+    base: '/en/',
+    why: 'Why not?',
   },
 } satisfies Record<Locale, Record<string, string>>;
 
